@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a2e3a">
+<title>Quiz LLCER — Littérature américaine L2</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f2ea; --card:#fffdf9; --ink:#2a2226; --muted:#776a6f; --line:#e6dccf;
+  --accent:#7a2e3a; --accent-soft:#f3e3e2; --gold:#b5832a; --ok:#2f7d4f; --ok-soft:#e3f2e8;
+  --ko:#b3372f; --ko-soft:#f9e4e1; --info:#2d5b8a; --info-soft:#e3edf7;
+  --radius:16px; --shadow:0 1px 2px rgba(42,34,38,.06),0 4px 14px rgba(42,34,38,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#17131a; --card:#221c25; --ink:#f1e9ec; --muted:#a99ca3; --line:#352c38;
+    --accent:#e58a98; --accent-soft:#3a2229; --gold:#e0b45c; --ok:#6fcf97; --ok-soft:#1d3326;
+    --ko:#ff8a80; --ko-soft:#3b1f1d; --info:#8fb8e8; --info-soft:#1d2a3b; --shadow:none; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 96px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.2;margin:0}
+h1{font-size:26px} h2{font-size:21px} h3{font-size:17px}
+p{margin:.4em 0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;padding:6px 0}
+.pills{display:flex;gap:8px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.hero{background:linear-gradient(135deg,var(--accent),#4b1c27);color:#fff;border:0}
+@media (prefers-color-scheme:dark){.hero{background:linear-gradient(135deg,#6b2b37,#2e1820)}}
+.hero .sub{opacity:.85;font-size:14px}
+.bar{height:8px;background:rgba(127,127,127,.18);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .4s}
+.hero .bar{background:rgba(255,255,255,.25)} .hero .bar>i{background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:left;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;min-height:92px}
+.tile b{font-size:15px} .tile small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.tile .ic{font-size:22px}
+.tile:active,.mod:active,.opt:active{transform:scale(.985)}
+.section-title{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 10px}
+.section-title small{color:var(--muted)}
+.mod{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.mod .ic{font-size:22px;width:30px;text-align:center}
+.mod .t{flex:1;min-width:0} .mod .t b{display:block;font-size:15px}
+.mod .t small{color:var(--muted);font-size:12px}
+.mod .pct{font-weight:700;font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 7px}
+.q{font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.35;margin:10px 0 14px}
+.ctx{border-left:3px solid var(--gold);padding:8px 12px;margin:8px 0 12px;font-style:italic;color:var(--muted);background:rgba(181,131,42,.07);border-radius:0 10px 10px 0}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:9px;font-size:15.5px}
+.opt.sel{border-color:var(--accent)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ko{border-color:var(--ko);background:var(--ko-soft)}
+.opt[disabled]{cursor:default}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf .opt{text-align:center;font-weight:600}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+input[type=text]:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:220px;resize:vertical;line-height:1.55}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--accent);color:#fff;font-weight:700;border-radius:12px;padding:14px 16px;margin-top:8px}
+@media (prefers-color-scheme:dark){.btn{color:#1a1114}}
+.btn.sec{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost{background:transparent;color:var(--accent);padding:10px}
+.btn[disabled]{opacity:.5}
+.row{display:flex;gap:10px} .row>*{flex:1}
+.fb{border-radius:14px;padding:14px;margin-top:12px}
+.fb.ok{background:var(--ok-soft)} .fb.ko{background:var(--ko-soft)} .fb.info{background:var(--info-soft)}
+.fb h3{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.fb.ok h3{color:var(--ok)} .fb.ko h3{color:var(--ko)} .fb.info h3{color:var(--info)}
+.fb p{font-size:15px}
+.simple{margin-top:10px;padding:12px;border-radius:12px;background:var(--card);border:1px dashed var(--line)}
+.progress-top{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:13px;color:var(--muted);font-weight:600}
+.progress-top .bar{flex:1}
+.muted{color:var(--muted)} .small{font-size:13px}
+ul.clean{padding-left:18px;margin:6px 0} ul.clean li{margin:4px 0}
+.sheet li{margin:8px 0;line-height:1.5}
+.flash{perspective:1000px;height:240px;margin:14px 0}
+.flash-in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flash.flip .flash-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.face.front{font-family:Fraunces,serif;font-size:26px;font-weight:700}
+.face.back{transform:rotateY(180deg);font-size:16.5px}
+.score{font-family:Fraunces,serif;font-size:56px;font-weight:700;color:var(--accent);line-height:1}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.chk:last-child{border:0}
+.chk .d{flex:0 0 22px;font-weight:700}
+.chat{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.bubble{padding:10px 12px;border-radius:12px;font-size:14.5px;white-space:pre-wrap}
+.bubble.me{background:var(--accent-soft);align-self:flex-end;max-width:90%}
+.bubble.ai{background:var(--card);border:1px solid var(--line)}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ai-badge{font-size:11.5px;font-weight:700;color:var(--info);background:var(--info-soft);border-radius:6px;padding:2px 7px}
+.lang li{margin:6px 0}
+.lang s{color:var(--ko)} .lang ins{color:var(--ok);text-decoration:none;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin:10px 0}
+.seg button{flex:1;padding:8px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.on{color:#1a1114}}
+.wc{text-align:right;font-size:12.5px;color:var(--muted);margin-top:4px}
+details summary{cursor:pointer;font-weight:600;color:var(--accent);padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* Banque de questions — L2 LLCER Anglais, Littérature nord-américaine
+   « Unwanted Classes: African American and Southern Poor in U.S. Literature »
+   Types : mcq (choix), tf (vrai/faux), fill (réponse courte), essay (paragraphe)
+   e = explication détaillée, s = explication simple */
+
+const MODULES = [
+  { id: "m1", title: "Why Literature?", tag: "CM1", icon: "📖" },
+  { id: "m2", title: "Recitatif", tag: "Morrison", icon: "🎭" },
+  { id: "m3", title: "Literature & Slavery", tag: "CM2", icon: "⛓️" },
+  { id: "m4", title: "Harriet Jacobs", tag: "TD", icon: "✍️" },
+  { id: "m5", title: "African American Lit. (20th c.)", tag: "CM3", icon: "🗽" },
+  { id: "m6", title: "Baldwin — Letter to my Nephew", tag: "TD", icon: "✉️" },
+  { id: "m7", title: "Toni Morrison", tag: "CM4", icon: "🏛️" },
+  { id: "m8", title: "Approaching Sula", tag: "CM5", icon: "🚪" },
+  { id: "m9", title: "Sula — Thematic Issues", tag: "CM7", icon: "🌹" },
+  { id: "m10", title: "Sula — Close Readings", tag: "TD", icon: "🔍" },
+  { id: "m11", title: "Unspeakable Things Unspoken", tag: "Essay", icon: "🗝️" },
+  { id: "m12", title: "Claudia Rankine — Citizen", tag: "Poetry", icon: "🎙️" },
+  { id: "m13", title: "Méthodo & figures de style", tag: "Skills", icon: "🧰" }
+];
+
+/* Fiches de cours (résumé express par module) */
+const SHEETS = {
+  m1: [
+    "<b>Adorno</b> : « To write poetry after Auschwitz is barbaric » → la poésie a besoin d'un autre langage. Il ajoute ensuite : « perennial suffering has as much right to expression as the tortured have to scream ».",
+    "<b>W.H. Auden</b> (poème sur la mort de Yeats) : « poetry makes nothing happen » … mais « it survives, / A way of happening, a mouth ».",
+    "<b>Philip Roth</b>, <i>Writing American Fiction</i> (1961) : la réalité américaine dépasse l'imagination du romancier (« The actuality is continually outdoing our talents »).",
+    "<b>Lance Olsen</b> (2014) : l'<b>art ralentit</b> et complique la perception ; le <b>divertissement accélère</b> et simplifie.",
+    "<b>Faulkner</b>, <i>The Sound and the Fury</i> (1929) : 4 sections, 4 narrateurs (Benjy, Quentin, Jason, narrateur omniscient) ; Benjy = personnage handicapé mental. Influence sur Morrison.",
+    "<b>Cormac McCarthy</b>, <i>The Road</i> (2006) : Southern Gothic, roman <b>dystopique</b>.",
+    "<b>Southern literature</b> : cadre rural, sens de la communauté, racisme avant/après l'abolition.",
+    "Idée-clé : la littérature n'est pas qu'une évasion (escapism) ; elle fait entendre <b>les voix de ceux qu'on n'entend pas</b> → <b>literary activism</b>.",
+    "Corpus : <i>Sula</i> (Morrison), <i>Citizen</i> (Rankine), 4 nouvelles de Flannery O'Connor ; compléments : Jacobs, Baldwin, <i>Recitatif</i>, <i>Unspeakable Things Unspoken</i>."
+  ],
+  m2: [
+    "<i>Recitatif</i> (1983) : l'unique nouvelle de Toni Morrison, « an experiment ».",
+    "Première phrase : « My mother danced all night and Roberta's was sick. »",
+    "Twyla (narratrice à la 1re personne) et Roberta se rencontrent à <b>St. Bonny's</b> (foyer) : « a girl from a whole other race », « salt and pepper ».",
+    "Projet (Playing in the Dark) : « the removal of all racial codes from a narrative about two characters of different races for whom racial identity is yet crucial ».",
+    "<b>Récitatif</b> (musique) : déclamation dans le rythme de la parole ordinaire, fait avancer l'histoire. Chez TM : courts récits interrompus par des <b>ellipses, des blancs, des silences</b> → place pour l'interprétation du lecteur.",
+    "Interchangeabilité : elles échangent leurs lits, s'appellent « sisters », confusion syntaxique (« Twyla, this is Roberta. Roberta, this is Twyla »).",
+    "<b>Maggie</b>, la femme de cuisine muette, cristallise la question blanc/noir.",
+    "Conclusion : une histoire qui <b>allégorise les structures fabriquées du racisme</b> ; tentative d'imaginer un monde hors des présupposés racistes. Essai de <b>Zadie Smith</b> (New Yorker).",
+    "<b>5 rencontres</b> : 1) St. Bonny's (8 ans, 4 mois ; les mères se croisent, celle de Roberta refuse la main de Mary) ; 2) <b>Howard Johnson's</b> : Roberta snobe Twyla la serveuse, elle part voir Jimi Hendrix ; 3) <b>Food Emporium</b> de Newburgh : Roberta riche (Annandale, Mrs. Kenneth Norton), Twyla mariée à James Benson, pompier ; 4) <b>busing</b> : pancartes « MOTHERS HAVE RIGHTS TOO! » / « AND SO DO CHILDREN**** » ; 5) <b>diner à Noël</b> : aveu de Roberta.",
+    "<b>Maggie</b>, une mémoire qui change : « fell » → « knocked down » → « you kicked a black lady » → « wanting to is doing it ». « Maggie was my dancing mother. » Dernière phrase : « What the hell happened to Maggie? »",
+    "Indices de <b>classe, religion, culture</b> (nourriture, Bible, Hendrix, quartier) remplacent les codes raciaux : le lecteur projette."
+  ],
+  m3: [
+    "<b>Slave narratives</b> (captivity narratives) : récits autobiographiques à la 1re personne d'anciens esclaves libérés. Période majeure : <b>1830-1860</b>.",
+    "Vocabulaire : <b>Antebellum</b> (avant la guerre de Sécession), <b>Mason-Dixon Line</b> (frontière Nord/Sud), <b>Middle Passage</b> (traversée de l'Atlantique des captifs africains).",
+    "<b>Frederick Douglass</b> (1818-1895) : apprend seul à lire et écrire (leçons du fils du maître, ruse avec les garçons, pain échangé contre des leçons). « Mr Covey succeeded in breaking me » → Covey = <b>slave-breaker</b>.",
+    "<b>Solomon Northup</b> (1807-1857) : homme libre kidnappé → <i>12 Years a Slave</i> (film de Steve McQueen, 2013).",
+    "<b>Harriet Jacobs</b> (1813-1897) : <i>Incidents in the Life of a Slave Girl</i> (1861), 7 ans cachée, <b>proto-féminisme</b>, harcèlement sexuel explicite ; récit authentifié seulement dans les années 1960.",
+    "Après la guerre : récits centrés sur la Reconstruction ; <b>WPA Federal Writers' Project</b> (New Deal) → 2 500 témoignages d'anciens esclaves.",
+    "<b>Abolitionist novel</b> : Harriet Beecher Stowe, <i>Uncle Tom's Cabin</i>, réaction au <b>Fugitive Slave Act</b> (1793, renforcé en 1850), 300 000 ex. la 1re année, cité parmi les causes de la guerre de Sécession.",
+    "<b>Pro-slavery / plantation novel</b> : Margaret Mitchell, <i>Gone With the Wind</i> (1936) → nostalgie, idéalisation du Sud ; retiré puis remis sur HBO avec une introduction contextuelle."
+  ],
+  m4: [
+    "<i>Incidents in the Life of a Slave Girl</i> (1861) : slave narrative signé du pseudonyme <b>Linda Brent</b> pour protéger les personnes réelles.",
+    "« READER, be assured this narrative is no fiction » : appel direct au lecteur, absence d'article = insistance.",
+    "But : « arouse the women of the North » → témoignage (« testimony ») pour convaincre les États libres.",
+    "Ton <b>self-deprecating</b> : « I wish I was more competent to the task ».",
+    "« My mother's mistress was the daughter of my grandmother's mistress » : l'esclave est une propriété transmise de génération en génération.",
+    "Le père charpentier paie 200 $/an à sa maîtresse : système d'<b>extorsion</b> ; il ne parvient jamais à racheter ses enfants.",
+    "« bequeathed me to her sister's daughter, a child of five » : absurdité, l'esclave comme objet/jouet.",
+    "« God-breathing machines » : <b>oxymore</b> → humanité vs réification.",
+    "Ironie biblique : la Règle d'or enseignée par celle qui la possède ; hypocrisie du christianisme esclavagiste (cf. Douglass).",
+    "Exit ticket : Jacobs contraste affection et injustice → sympathie ET indignation du lecteur."
+  ],
+  m5: [
+    "Morrison : « Black literature is taught as sociology, as tolerance, not as a serious, rigorous art form » → ne pas réduire ces romans au politique.",
+    "Lexique : 1909 <b>NAACP</b> ; années 1920 Du Bois impose <i>Negro</i> (majuscule) ; 1966 Stokely Carmichael « Black Power » ; 1988 Jesse Jackson « African American ».",
+    "Repères : <b>Jim Crow laws</b> (1877 → milieu des années 1960), <b>Civil War</b> (1861-65), <b>Reconstruction</b> (1865-77), <b>Great Migration</b> (1910/16-1970, ~6 millions de personnes).",
+    "<b>Richard Wright</b> : <i>Black Boy</i> (1945) = « fictionalized autobiography », <b>Bildungsroman</b>, annonce l'autofiction ; <i>Native Son</i> (1940) : Bigger Thomas, Chicago, quête de « wholeness ».",
+    "<b>W.E.B. Du Bois</b>, <i>The Souls of Black Folk</i> (1903) : <b>twoness / double consciousness</b> (« an American, a Negro; two souls… »). S'oppose à Booker T. Washington. Meurt au Ghana.",
+    "<b>Ralph Ellison</b>, <i>Invisible Man</i> (1952, National Book Award) : métaphore de l'invisibilité, langue vernaculaire de Harlem, rythme, <b>réalisme magique</b>, la lumière confirme sa réalité.",
+    "<b>James Baldwin</b> (1924-1987) : fils de pasteur, prêche dès 14 ans, style rythmé, oral, émotionnel ; part à Paris ; « bearing witness ».",
+    "Années 1970-80 : nouvelles voix féminines → <b>Toni Morrison</b>, relations intraraciales (classe, genre, générations)."
+  ],
+  m6: [
+    "« My Dungeon Shook: Letter to My Nephew on the One Hundredth Anniversary of the Emancipation » (1963, dans <i>The Fire Next Time</i>).",
+    "Titre : allusion biblique à Paul et Silas libérés de prison par un tremblement de terre.",
+    "Émancipation : 1er janvier 1863 (Lincoln). « the country is celebrating one hundred years of freedom one hundred years too early ».",
+    "Nature ambivalente : <b>lettre privée</b> (pronoms I/you, famille) mais <b>publiée</b> dans un magazine national → tension privé/public.",
+    "Lettre d'amour ET avertissement : « I have begun this letter five times and torn it up five times ».",
+    "Figures : <b>anaphore</b> (« I know… I know »), <b>paradoxe</b> (« it is the innocence which constitutes the crime »), <b>antithèse</b> (les auteurs de la dévastation seraient innocents).",
+    "Référence à <b>Dickens</b> : Harlem s'inscrit dans une longue histoire de pauvreté et d'exploitation, au-delà de la seule question raciale.",
+    "Comparaison avec Jacobs : toutes deux mêlent littérature, politique et intimité ; la voix privée devient critique politique ; aucun n'appelle à la violence."
+  ],
+  m7: [
+    "<b>Chloe Ardelia Wofford</b>, née en 1931 à <b>Lorain (Ohio)</b>, morte en 2019 dans le Bronx.",
+    "Howard University ; mémoire sur Woolf et Faulkner ; éditrice chez <b>Random House</b> (Angela Davis, Muhammad Ali).",
+    "Œuvres : <i>The Bluest Eye</i> (1970), <i>Sula</i> (1973), <i>Beloved</i> (1987, <b>Pulitzer</b>) ; <b>Nobel 1993</b>. 11 romans, essais, pièces, 1 nouvelle, livres pour enfants.",
+    "S'intéresse à ce qui se passe <b>dans la communauté</b>, pas à la confrontation avec les Blancs.",
+    "Pourquoi écrire ? « Because it wasn't there » ; faire parler le silence ; <b>Margaret Garner</b> → Sethe dans <i>Beloved</i>.",
+    "Grands thèmes : héritage de l'esclavage ; <b>métaphore de la maison</b> (« Home », 1997 ; <i>Home</i>, 2012 ; « the racial house ») ; femmes et <b>intersectionnalité</b> ; de la détresse à l'espoir.",
+    "Esthétique héritée du <b>modernisme</b> : fragmentation, intertextualité, <b>stream of consciousness</b> (William James / Virginia Woolf), points de vue multiples, chronologie bouleversée (analepses/prolepses), <b>polyphonie</b> (Bakhtine).",
+    "<b>Analogie avec le jazz</b> : exigeant et sophistiqué mais accessible émotionnellement."
+  ],
+  m8: [
+    "Lien avec <i>The Bluest Eye</i> : Pecola Breedlove, self-hatred, <b>racisme intraracial</b>, Shirley Temple et Bojangles ; critiques qui ignoraient l'esthétique.",
+    "Temps diégétique : de <b>1919 à 1941</b>, puis <b>1965</b>. Chapitres titrés par des années.",
+    "<b>Paratexte</b> (Gérard Genette) : péritexte (dans le livre) / épitexte (hors du livre).",
+    "<b>Épigraphe</b> : Tennessee Williams, <i>The Rose Tattoo</i> : « Nobody knew my rose of the world but me… I had too much glory. »",
+    "<b>Préambule</b> : « a lobby, an entrance gate », « In that place, where they tore the nightshade and blackberry patches from their roots… Medallion City Golf Course » ; le « valley man » = compromis pour guider le lecteur extérieur.",
+    "<b>Narratologie</b> : narrateur omniscient qui ne juge pas ; <b>focalisation</b> changeante = polyphonie. Narrateur = qui raconte ; focalisateur = qui voit.",
+    "Structure <b>anti-téléologique</b> (telos = but) : juxtaposition (collage) plutôt que cause/conséquence ; rythme haché ; explications différées.",
+    "Partie 1 : 1919 Shadrack · 1920 Helene & Nel (« me ») · 1921 la maison Peace, Eva · 1922 Nel & Sula · 1923 Hannah & Eva · 1927 Nel & Jude, départ de Sula."
+  ],
+  m9: [
+    "Question centrale : dans quelle mesure la <b>liberté individuelle</b> est-elle contrainte par la <b>communauté</b> ? <i>Sula</i> = vie et mort d'un quartier (the Bottom).",
+    "Le roman empêche le lecteur de juger : polyphonie + non-linéarité + complexité.",
+    "<b>La tache de naissance</b> : rose (narrateur), plus en plus rose/tige (Eva), « copperhead » / « rattlesnake » (Jude), cendres de Hannah (communauté), <b>têtard</b> (Shadrack). → chacun voit selon ses préjugés ; Sula aide les autres à se définir.",
+    "La communauté se soude contre Sula (« Hatred for Sula strengthens the community ») et se défait après sa mort.",
+    "<b>Maternité</b> : Eva (onomastique : Ève, mère archétypale) : « did I love you girl I stayed alive for you » ; amour maternel destructeur (Plum) ; Nel et son « cumbersome bear-love ».",
+    "<b>Liberté de Sula</b> : radicalement libre, « experimental life », « like any artist with no art form, she became dangerous » → liberté sans forme = chaos. Nel : rôle social restrictif → vide.",
+    "Conclusion : Sula a besoin de Nel ; l'individu a besoin de la communauté.",
+    "<b>1941</b> : National Suicide Day, parade, effondrement du tunnel = dislocation ultime ; rejeter Shadrack et Sula revient à rejeter l'idée même de communauté."
+  ],
+  m10: [
+    "<b>Chicken Little (1922)</b> : jeu d'enfants → mort → perte de l'innocence.",
+    "« bubbly laughter » : double sens (rire pétillant / bulles de la noyade).",
+    "« The water darkened and closed » : l'eau comme cercueil ; « sank » réapparaît à l'enterrement.",
+    "« The water was so peaceful now » → écho au nom <b>Sula Peace</b> : baptême par la tragédie.",
+    "« something newly missing » (x2) : la vie de l'enfant ET l'innocence perdue.",
+    "« There was no path », « crossed the river » : seuil, rite de passage vers l'expérience.",
+    "<b>Shadrack (1941)</b> : le rouge-gorge (retour de Sula en 1937), routine militaire qui se défait (« harder and harder »), « the skull beneath », « always » = permanence, la ceinture violette et blanche « unfrayed, unsullied » avec un « permanent bend ».",
+    "Énumération finale « His visitor, his company, his guest… » → ampleur de sa solitude ; contraste entre abondance émotionnelle et pauvreté matérielle."
+  ],
+  m11: [
+    "Tanner Lecture (1988), publiée en 1989. Titre envisagé : « Canon Fodder » (jeu canon/cannon).",
+    "« Canon building is empire building. Canon defense is national defense. »",
+    "« invisible things are not necessarily “not-there” » : la question n'est pas « pourquoi suis-je absente ? » mais « quels tours de force ont permis de m'effacer ? »",
+    "Analyse de ses <b>premières phrases</b> : <i>The Bluest Eye</i> « Quiet as it's kept » ; <i>Beloved</i> « 124 was spiteful ».",
+    "<i>Sula</i> devait commencer par « Except for World War II nothing ever interfered with National Suicide Day » → faux début (in medias res sans « res »).",
+    "Le préambule actuel = un « lobby » sûr et accueillant qu'elle aurait voulu démolir ; seul <i>Sula</i> a cette « entrance ». Le point de vue est celui d'un étranger, le « valley man ».",
+    "« The violence lurks in having something torn by its roots — it will not, cannot grow again. »"
+  ],
+  m12: [
+    "Claudia Rankine (née en 1963), poétesse américaine. <i>Citizen: An American Lyric</i> (2014).",
+    "Méthode : elle a recueilli des moments où quelqu'un a été soudain « reduced to their race », puis les a réécrits.",
+    "Forme <b>hybride</b> : <b>prose poems</b>, fragments, « flash vignettes on ordinary racism » (micro-agressions du quotidien).",
+    "Pronom <b>« you »</b> : implique le lecteur dans l'expérience.",
+    "<b>Situations</b> : vidéos réalisées avec John Lucas.",
+    "Fil rouge du semestre : présenté en « flash sessions » en TD.",
+    "<b>When you are alone</b> : la camarade qui copie à l'examen puis dit « you smell good and have features more like a white person ».",
+    "<b>The House We Live In</b> : le voisin appelle la police sur l'ami noir qui fait du babysitting et téléphone dehors.",
+    "<b>You are rushing to meet a friend</b> : « you nappy-headed ho » → Don Imus et l'équipe de basket de Rutgers.",
+    "<b>At the end of a brief phone conversation</b> : « I didn't know you were black! » / « Aloud, you say. »",
+    "<b>Stop-and-Frisk</b> : profilage policier ; refrain « you are not the guy and still you fit the description ».",
+    "<b>In Memory of Trayvon Martin</b> (26 février 2012) : les « brothers », l'héritage de l'esclavage, de Jim Crow et du profilage.",
+    "<b>Black-Blanc-Beur</b> (2006) : le coup de tête de Zidane, collage de citations (Fanon, Baldwin, Ellison, Douglass, Blanchot, Bhabha, Shakespeare).",
+    "<b>Making Room</b> (Hammer Museum) : dans le train, s'asseoir à côté de l'homme noir que tout le monde évite → « we are traveling as a family »."
+  ],
+  m13: [
+    "<b>Anaphore</b> : répétition en début de phrases (« I have a dream… »).",
+    "<b>Oxymore</b> : deux mots contradictoires accolés (« deafening silence », « God-breathing machines »).",
+    "<b>Paradoxe</b> : affirmation contradictoire en apparence mais vraie (« innocence constitutes the crime »).",
+    "<b>Antithèse</b> : idées opposées dans des structures parallèles.",
+    "<b>Synecdoque</b> : la partie pour le tout (« ask for her hand »).",
+    "<b>Épiphore</b> : répétition d'un mot en fin de phrase/vers.",
+    "<b>Analepse</b> (flashback) / <b>prolepse</b> (anticipation) / <b>ellipse</b> (saut). Pluriels : analepses, prolepses, ellipses.",
+    "<b>Intertextualité</b> : échos d'autres textes qui ajoutent des couches de sens.",
+    "<b>Onomastique</b> : étude du sens des noms (Peace, Eva, Wright, Chicken Little).",
+    "Examen 1 : courte analyse d'un extrait de <i>Sula</i>, 1 ou 2 arguments cohérents. Examen 2 : analyse complète d'un extrait du corpus.",
+    "Un argument = 1 phrase d'annonce → citations courtes avec n° de ligne → analyse des mots (connotations, sons, structure) → interprétation."
+  ]
+};
+
+/* Lexique (flashcards) */
+const LEXICON = [
+  ["Antebellum", "Période d'avant la guerre de Sécession (avant 1861), surtout dans le Sud esclavagiste."],
+  ["Mason-Dixon Line", "Ligne qui séparait symboliquement les États du Nord (libres) et du Sud (esclavagistes)."],
+  ["Middle Passage", "La traversée de l'Atlantique des Africains capturés vers les Amériques."],
+  ["Slave narrative", "Récit autobiographique à la 1re personne d'un(e) ancien(ne) esclave libéré(e)."],
+  ["Slave-breaker", "Personne spécialisée dans le « brisement » de la volonté des esclaves jugés rebelles (ex. Covey)."],
+  ["Fugitive Slave Act", "Loi (1793, renforcée en 1850) obligeant à rendre les esclaves fugitifs, même depuis le Nord."],
+  ["Jim Crow laws", "Lois de ségrégation raciale dans le Sud (1877 → milieu des années 1960)."],
+  ["Great Migration", "Exode d'environ 6 millions d'Afro-Américains du Sud vers le Nord (1910/16-1970)."],
+  ["Sharecropper", "Métayer : cultive la terre d'un autre contre une part de la récolte."],
+  ["Reconstruction", "Période après la guerre de Sécession (1865-1877) de réintégration du Sud."],
+  ["Twoness", "La « double conscience » selon Du Bois : être à la fois Américain et Noir, deux âmes en conflit."],
+  ["Bildungsroman", "Roman d'apprentissage, de formation (coming-of-age novel)."],
+  ["Vernacular", "Langue ou dialecte local, parlé, plutôt que la langue littéraire."],
+  ["Magic realism", "Réalisme magique : éléments merveilleux insérés dans un cadre réaliste."],
+  ["Dystopian", "Relatif à une société imaginaire où les gens vivent des vies déshumanisées et effrayées."],
+  ["Southern Gothic", "Style du Sud américain : grotesque, violence, décadence, malaise."],
+  ["Intersectionality", "Croisement des discriminations (race, genre, classe…) qui se cumulent (Kimberlé Crenshaw, 1989)."],
+  ["Intraracial prejudice", "Préjugés à l'intérieur d'un même groupe racial (racisme intériorisé)."],
+  ["Stream of consciousness", "Technique qui reproduit le flux des impressions et pensées d'un personnage."],
+  ["Polyphony", "Pluralité de voix et de consciences indépendantes et non fusionnées (Bakhtine)."],
+  ["Intertextuality", "Relations entre les textes ; échos d'autres œuvres qui ajoutent du sens."],
+  ["Paratext", "Ce qui entoure le texte : titre, épigraphe, préface… (Genette). Péritexte / épitexte."],
+  ["Epigraph", "Citation placée au début d'une œuvre pour suggérer son thème."],
+  ["Diegesis", "L'univers de l'histoire racontée ; « diegetic time » = le temps de l'histoire."],
+  ["Focalization", "Le point de vue à partir duquel l'histoire est perçue."],
+  ["Narratology", "Étude des structures du récit (qui raconte, point de vue, temps, rythme)."],
+  ["Anti-teleological", "Qui n'avance pas vers un but/une fin logique (telos = but)."],
+  ["Analepsis / Prolepsis", "Retour en arrière (flashback) / anticipation (flash-forward)."],
+  ["Onomastics", "Étude des noms propres et de leur signification."],
+  ["Synecdoche", "Figure où la partie désigne le tout (« her hand » pour le mariage)."],
+  ["Epiphora", "Répétition d'un mot en fin de vers ou de phrase."],
+  ["Anaphora", "Répétition d'un mot/groupe en début de phrases successives."],
+  ["Oxymoron", "Association de deux mots contradictoires (« God-breathing machines »)."],
+  ["Paradox", "Énoncé contradictoire en apparence mais porteur d'une vérité."],
+  ["Antithesis", "Opposition d'idées dans des structures parallèles."],
+  ["Self-deprecating", "Qui se dévalorise soi-même (ton de Jacobs dans sa préface)."],
+  ["Epistolary", "Sous forme de lettre (la lettre de Baldwin)."],
+  ["Bewilderment", "Désarroi, perplexité (« bewildered » = perdu, déconcerté)."],
+  ["Numb / weary", "Engourdi, insensible / épuisé, las."],
+  ["Mulatto", "Terme historique : personne d'ascendance noire et blanche."],
+  ["Prose poem", "Poème écrit en prose, sans vers (forme de Rankine)."],
+  ["Microaggression", "Petite remarque ou geste du quotidien qui réduit quelqu'un à sa race (sujet de Citizen)."],
+  ["Constraint / Restraint", "Lier par la force (con-stringere) / priver de liberté (re-stringere)."]
+];
+
+const QUESTIONS = [
+/* ================= M1 — WHY LITERATURE ================= */
+{ id:"m1q1", m:"m1", t:"mcq", q:"Who wrote: “It is impossible to write poetry after Auschwitz”?",
+  o:["W.H. Auden","Theodor Adorno","Philip Roth","Lance Olsen"], a:1,
+  e:"C'est le philosophe allemand Theodor Adorno. Il voulait dire qu'après l'horreur des camps, la poésie ne peut plus parler comme avant : elle a besoin d'un autre langage. Il a ensuite nuancé : « perennial suffering has as much right to expression as the tortured have to scream ».",
+  s:"Adorno = philosophe allemand → Auschwitz. Auden = poète → « poetry makes nothing happen »." },
+{ id:"m1q2", m:"m1", t:"mcq", q:"Which line comes from W.H. Auden's poem on the death of W.B. Yeats?",
+  o:["“To write poetry after Auschwitz is barbaric”","“For poetry makes nothing happen: it survives”","“The actuality is continually outdoing our talents”","“Art deliberately slows and complicates reading”"], a:1,
+  e:"Auden écrit « For poetry makes nothing happen » mais ajoute « it survives […] A way of happening, a mouth ». La poésie ne change pas directement le monde, mais elle survit et donne une voix (« a mouth »).",
+  s:"Auden : la poésie ne « fait rien arriver » MAIS elle survit et devient une bouche, une voix." },
+{ id:"m1q3", m:"m1", t:"tf", q:"Adorno later added: “perennial suffering has as much right to expression as the tortured have to scream.”", a:true,
+  e:"Vrai. Adorno nuance sa première phrase : la souffrance a le droit de s'exprimer, comme le torturé a le droit de crier. La littérature reste donc nécessaire, mais avec un langage nouveau.",
+  s:"Adorno change d'avis à moitié : il faut quand même exprimer la souffrance." },
+{ id:"m1q4", m:"m1", t:"mcq", q:"According to Lance Olsen (2014), what is the difference between art and entertainment?",
+  o:["Art is for the elite, entertainment for everyone","Art slows down and complicates perception; entertainment accelerates and simplifies it","Art is written, entertainment is visual","There is no real difference"], a:1,
+  e:"Pour Olsen, la différence tient à la « speed of perception » : l'art ralentit et complique la lecture pour nous faire re-penser et re-sentir ; le divertissement accélère et simplifie pour qu'on n'ait pas à penser.",
+  s:"Art = lent, on réfléchit. Divertissement = rapide, on ne réfléchit pas." },
+{ id:"m1q5", m:"m1", t:"mcq", q:"In “Writing American Fiction” (1961), what is Philip Roth's main point?",
+  o:["American writers lack talent","American reality is so extreme that it outdoes the novelist's imagination","Fiction should avoid politics","Only Southern writers can describe America"], a:1,
+  e:"Roth dit que la réalité américaine « stupefies, sickens, infuriates » et qu'elle dépasse l'imagination du romancier : « The actuality is continually outdoing our talents ». La culture produit chaque jour des figures qui font envie aux romanciers.",
+  s:"Roth : la réalité est plus folle que la fiction." },
+{ id:"m1q6", m:"m1", t:"mcq", q:"How many sections and narrators does Faulkner's The Sound and the Fury (1929) have?",
+  o:["2 sections, 2 narrators","3 sections, 3 narrators","4 sections, 4 narrators","1 omniscient narrator only"], a:2,
+  e:"4 sections et 4 narrateurs : Benjy, Quentin, Jason et un narrateur omniscient. Les 40 premières pages sont vues par Benjy, un personnage handicapé mental. C'est un exemple de point de vue multiple qui influencera Morrison.",
+  s:"4 frères/voix : Benjy, Quentin, Jason + narrateur. 4 = 4." },
+{ id:"m1q7", m:"m1", t:"fill", q:"In The Sound and the Fury, from whose point of view are the first 40 pages told?", a:["benjy"],
+  e:"Benjy, un personnage handicapé mental. Faulkner donne la parole à une voix qu'on n'entend jamais : c'est une idée clé du cours (« voices unheard in the canon »).",
+  s:"Benjy. Faulkner fait parler celui qu'on n'écoute pas." },
+{ id:"m1q8", m:"m1", t:"mcq", q:"Cormac McCarthy's The Road (2006) is described in the course as…",
+  o:["A slave narrative","A Southern Gothic, dystopian novel","A Bildungsroman set in Harlem","An abolitionist novel"], a:1,
+  e:"The Road est un roman dystopique de style Southern Gothic : un père et son enfant dans un monde post-apocalyptique. Dystopique = société imaginaire où les gens vivent des vies déshumanisées et effrayées.",
+  s:"The Road = monde détruit, sombre (dystopie) + style gothique du Sud." },
+{ id:"m1q9", m:"m1", t:"tf", q:"According to the course, literature is mainly a form of escapism, a refuge from the cruel world.", a:false,
+  e:"Faux. Le cours insiste : « literature is not reducible to escapism, is not only a refuge, a shelter, a solace ». Elle nous ouvre aux voix de ceux qu'on n'entend pas : c'est le « literary activism ».",
+  s:"Non : la littérature ne sert pas seulement à fuir, elle fait entendre les oubliés." },
+{ id:"m1q10", m:"m1", t:"mcq", q:"Which of these is NOT a typical feature of Southern literature as defined in the course?",
+  o:["Rural settings","A sense of community","Issues of racism before and after abolition","Urban settings in New York"], a:3,
+  e:"La Southern literature (Mississippi, Louisiane, Missouri…) se caractérise par des cadres ruraux, le sens de la communauté et la question du racisme avant et après l'abolition. New York n'en fait pas partie.",
+  s:"Sud = campagne + communauté + racisme. Pas la grande ville." },
+{ id:"m1q11", m:"m1", t:"fill", q:"Complete Auden: “it survives, / A way of happening, a ____.”", a:["mouth"],
+  e:"« a mouth » : la poésie devient une bouche, une voix. Cela rejoint l'idée du cours : la littérature donne la parole à ceux qui ne l'ont pas.",
+  s:"Mouth = bouche = la voix." },
+{ id:"m1e1", m:"m1", t:"essay", q:"“Why literature when the world is burning?” Write a paragraph (8-12 lines) answering this question using at least two authors studied in CM1.",
+  k:[{p:"Adorno and poetry after Auschwitz",w:["adorno","auschwitz","barbaric"]},{p:"Auden: poetry makes nothing happen / it survives",w:["auden","makes nothing happen","survives","mouth"]},{p:"Literature is not only escapism",w:["escap","refuge","solace"]},{p:"Giving voice to the unheard",w:["voice","unheard","silence"]},{p:"Art vs entertainment (Olsen)",w:["olsen","entertainment","slow"]}],
+  model:"Literature may seem useless when the world is burning: Adorno famously claimed that “to write poetry after Auschwitz is barbaric”, and Auden admitted that “poetry makes nothing happen”. Yet both statements contain their own answer. Adorno later conceded that “perennial suffering has as much right to expression as the tortured have to scream”, and Auden adds that poetry “survives” as “a way of happening, a mouth”. Literature is therefore not mere escapism or solace: as Lance Olsen argues, art “deliberately slows and complicates” our perception so that we can re-think and re-feel experience. Above all, it gives a voice to those who are unheard, which is precisely the project of the African American writers we study, from slave narratives to Toni Morrison." },
+
+/* ================= M2 — RECITATIF ================= */
+{ id:"m2q1", m:"m2", t:"mcq", q:"What is special about “Recitatif” (1983) in Toni Morrison's work?",
+  o:["It is her first novel","It is her only short story","It won the Pulitzer Prize","It is an essay on the canon"], a:1,
+  e:"« Recitatif » est l'unique nouvelle (short story) de Toni Morrison. Elle l'appelle « an experiment ».",
+  s:"Morrison = romans. Recitatif = sa seule nouvelle." },
+{ id:"m2q2", m:"m2", t:"fill", q:"Complete the first sentence: “My mother danced all night and Roberta's was ____.”", a:["sick"],
+  e:"« My mother danced all night and Roberta's was sick. » Les deux mères expliquent pourquoi les filles sont au foyer St. Bonny's, sans jamais dire laquelle est noire ou blanche.",
+  s:"Sick = malade. Une mère danse, l'autre est malade." },
+{ id:"m2q3", m:"m2", t:"mcq", q:"What is Morrison's “experiment” in Recitatif?",
+  o:["Writing without any dialogue","Removing all racial codes from a story about two characters of different races","Writing entirely in the second person","Telling the story backwards"], a:1,
+  e:"Morrison (dans Playing in the Dark) : « the removal of all racial codes from a narrative about two characters of different races for whom racial identity is yet crucial ». On sait que Twyla et Roberta sont de races différentes, mais on ne peut pas savoir laquelle est noire.",
+  s:"On sait qu'une est noire et l'autre blanche, mais Morrison ne dit jamais laquelle." },
+{ id:"m2q4", m:"m2", t:"mcq", q:"Who is the first-person narrator of Recitatif?",
+  o:["Roberta","Maggie","Twyla","Mary"], a:2,
+  e:"Twyla est la narratrice à la première personne. Elle raconte ses rencontres avec Roberta à différentes époques de leur vie.",
+  s:"Twyla raconte (« I »)." },
+{ id:"m2q5", m:"m2", t:"mcq", q:"What does the word “recitatif” refer to in music?",
+  o:["A lyrical aria where words are sung on the same note","A musical declamation sung in the rhythm of ordinary speech that carries the story forward","An instrumental interlude","A jazz improvisation"], a:1,
+  e:"Le récitatif (opéra, oratorio) est une déclamation chantée au rythme de la parole ordinaire : il fait avancer l'histoire et laisse de la place à la musique. Chez Morrison, de courts récits sont interrompus par des ellipses, des blancs, des silences qui laissent place à l'interprétation du lecteur.",
+  s:"Récitatif = parler-chanter pour raconter. La nouvelle avance par petits épisodes avec des trous." },
+{ id:"m2q6", m:"m2", t:"mcq", q:"Which character crystallizes the question of whiteness or blackness in Recitatif?",
+  o:["Maggie, the kitchen woman","Twyla's mother","Roberta's husband","The Big Bozo"], a:0,
+  e:"Maggie, la femme de cuisine muette (« legs like parentheses »). Twyla et Roberta ne se souviennent pas de la même façon de sa couleur ni de ce qui lui est arrivé : la race devient une question de mémoire et de projection.",
+  s:"Maggie : personne ne sait vraiment si elle est noire ou blanche." },
+{ id:"m2q7", m:"m2", t:"tf", q:"In Recitatif, the girls call themselves “sisters” and swap beds every night.", a:true,
+  e:"Vrai : Morrison joue sur l'interchangeabilité des deux filles (lits échangés, « sisters », confusion syntaxique « Twyla, this is Roberta. Roberta, this is Twyla »).",
+  s:"Elles sont mélangeables, comme si on pouvait les échanger." },
+{ id:"m2q8", m:"m2", t:"fill", q:"What is the name of the shelter where Twyla and Roberta meet? (St. …)", a:["st bonny's","st. bonny's","bonny's","bonny","st bonnys","saint bonny's"],
+  e:"St. Bonny's, un foyer pour enfants. Les autres enfants les appellent « salt and pepper ».",
+  s:"St. Bonny's = le foyer." },
+{ id:"m2q9", m:"m2", t:"mcq", q:"What do the other kids call Twyla and Roberta?",
+  o:["Black and white","Salt and pepper","Day and night","The twins"], a:1,
+  e:"« salt and pepper » : expression qui souligne la différence de couleur sans dire qui est qui.",
+  s:"Sel et poivre = blanc et noir, mais on ne sait pas qui est le sel." },
+{ id:"m2q10", m:"m2", t:"mcq", q:"According to the course, what does Recitatif ultimately allegorize?",
+  o:["The joys of childhood","The fabricated structures of racism","The history of the Civil War","The beauty of jazz music"], a:1,
+  e:"La nouvelle « allegorizes the fabricated structures of racism » : en enlevant les codes raciaux, elle montre que nos lectures racisées sont des constructions. Zadie Smith l'a analysée dans un essai du New Yorker.",
+  s:"Elle montre que le racisme est fabriqué, construit dans nos têtes." },
+{ id:"m2e1", m:"m2", t:"essay", q:"Explain in a paragraph how Toni Morrison's “Recitatif” makes the reader aware of their own racial assumptions.",
+  k:[{p:"Removal of racial codes",w:["racial code","removal","never says","which one"]},{p:"Twyla and Roberta, salt and pepper",w:["twyla","roberta","salt and pepper"]},{p:"Maggie as a crucial figure",w:["maggie"]},{p:"Role of the reader / gaps, silences",w:["reader","gap","silence","ellips","interpret"]},{p:"Racism as a fabricated structure",w:["fabricated","construct","allegor"]}],
+  model:"In “Recitatif”, her only short story, Toni Morrison conducts what she calls “an experiment”: the removal of all racial codes from a narrative about two characters, Twyla and Roberta, “for whom racial identity is yet crucial”. The reader knows that the girls, nicknamed “salt and pepper” at St. Bonny's, belong to different races, but is never told who is black and who is white. As a result, every detail — food, music, social class, a mother's behavior — becomes a clue the reader is tempted to interpret racially, which exposes our own assumptions. The figure of Maggie, the mute kitchen woman whose color the two women remember differently, crystallizes this uncertainty. Like a musical recitative, the story moves through short episodes separated by gaps and silences, leaving room for the reader's projections. Morrison thus allegorizes the fabricated structures of racism." },
+
+/* ================= M3 — LITERATURE & SLAVERY ================= */
+{ id:"m3q1", m:"m3", t:"mcq", q:"What is a slave narrative?",
+  o:["A novel written by a white abolitionist","A first-person account of the life of a former slave who managed to free themselves","A poem about plantation life","A historical study of slavery"], a:1,
+  e:"Les slave narratives (ou captivity narratives) sont des récits autobiographiques à la 1re personne écrits par d'anciens esclaves qui se sont libérés. Période majeure de production : 1830-1860.",
+  s:"Slave narrative = un ancien esclave raconte sa propre vie (« I »)." },
+{ id:"m3q2", m:"m3", t:"mcq", q:"What was the major period of production of slave narratives?",
+  o:["1700-1750","1830-1860","1880-1910","1930-1960"], a:1,
+  e:"1830-1860 : la période qui précède la guerre de Sécession (1861-1865), moment de forte mobilisation abolitionniste.",
+  s:"Juste avant la guerre de Sécession : 1830-1860." },
+{ id:"m3q3", m:"m3", t:"mcq", q:"What does “Antebellum” refer to?",
+  o:["The period after the Civil War","The period before the American Civil War","The Reconstruction era","The Civil Rights era"], a:1,
+  e:"Antebellum (latin « avant la guerre ») désigne la période avant la guerre de Sécession, surtout dans le Sud esclavagiste.",
+  s:"Ante = avant, bellum = guerre." },
+{ id:"m3q4", m:"m3", t:"fill", q:"What is the name of the forced voyage of enslaved Africans across the Atlantic? (The M… P…)", a:["middle passage","the middle passage"],
+  e:"The Middle Passage : la traversée de l'Atlantique dans des conditions inhumaines, au cœur du commerce triangulaire.",
+  s:"Middle Passage = le voyage en bateau Afrique → Amérique." },
+{ id:"m3q5", m:"m3", t:"mcq", q:"How did Frederick Douglass learn to read and write?",
+  o:["He went to a Northern school","His master taught him","He listened to his master's son's lessons, tricked boys into teaching him letters and traded food for lessons","He learned only after his escape"], a:2,
+  e:"Douglass profite brièvement des leçons du fils de son maître, piège d'autres garçons pour qu'ils lui disent le nom des lettres, et échange de la nourriture contre des leçons avec des garçons blancs pauvres.",
+  s:"Douglass apprend seul, en rusant." },
+{ id:"m3q6", m:"m3", t:"mcq", q:"“Mr Covey succeeded in breaking me.” Who was Covey?",
+  o:["A Northern abolitionist","A slave-breaker","Douglass's father","A Quaker teacher"], a:1,
+  e:"Covey est un « slave-breaker » : une personne spécialisée dans la destruction de la volonté des esclaves jugés rebelles dans le Sud Antebellum. Douglass : « a man transformed into a brute ».",
+  s:"Covey = celui qui « casse » les esclaves." },
+{ id:"m3q7", m:"m3", t:"mcq", q:"Which slave narrative was adapted into a 2013 film by Steve McQueen?",
+  o:["Incidents in the Life of a Slave Girl","Narrative of the Life of Frederick Douglass","12 Years a Slave (Solomon Northup)","Uncle Tom's Cabin"], a:2,
+  e:"12 Years a Slave de Solomon Northup (1807-1857), homme libre enlevé et réduit en esclavage. Dans l'extrait, on lui interdit de montrer qu'il sait lire (« Any more will earn you 100 lashes »).",
+  s:"Northup → 12 Years a Slave → film 2013." },
+{ id:"m3q8", m:"m3", t:"mcq", q:"Why is Harriet Jacobs' narrative considered a case for proto-feminism?",
+  o:["She was the first woman to vote","She explicitly addresses sexual harassment and the pressure on enslaved mothers","She wrote a novel about white women","She refused to have children"], a:1,
+  e:"Jacobs se présente comme « slave-girl » dans le titre, aborde explicitement le harcèlement sexuel, la pression psychologique sur les mères, et remet en cause les institutions patriarcales (influence sur Morrison).",
+  s:"Jacobs parle des violences faites aux femmes esclaves : c'est déjà féministe." },
+{ id:"m3q9", m:"m3", t:"tf", q:"Harriet Jacobs' narrative was considered authentic as soon as it was published.", a:false,
+  e:"Faux : son récit n'a été « authentifié » que dans les années 1960 selon le cours. On doutait qu'une femme esclave ait pu l'écrire.",
+  s:"Non, on a douté d'elle pendant 100 ans." },
+{ id:"m3q10", m:"m3", t:"mcq", q:"How many years did Harriet Jacobs spend in hiding?",
+  o:["2","7","12","20"], a:1,
+  e:"7 ans cachée (dans un minuscule grenier chez sa grand-mère) avant de s'enfuir vers le Nord.",
+  s:"7 ans." },
+{ id:"m3q11", m:"m3", t:"mcq", q:"What was the WPA Federal Writers' Project?",
+  o:["An abolitionist journal","Part of the New Deal: it collected testimonies of about 2,500 former slaves","A creative writing school in Harlem","A pro-slavery publishing house"], a:1,
+  e:"Le Federal Writers' Project de la WPA (programme du New Deal, années 1930) a recueilli les témoignages d'environ 2 500 anciens esclaves.",
+  s:"New Deal → on interroge 2 500 anciens esclaves." },
+{ id:"m3q12", m:"m3", t:"mcq", q:"What infuriated Harriet Beecher Stowe and led her to write Uncle Tom's Cabin?",
+  o:["The Emancipation Proclamation","The Fugitive Slave Act (renewed in 1850)","The Civil War","The Jim Crow laws"], a:1,
+  e:"Le Fugitive Slave Act (1793, renforcé en 1850) obligeait à rendre les esclaves fugitifs, même depuis le Nord. Stowe écrit un roman abolitionniste qui se vend à 300 000 exemplaires la 1re année.",
+  s:"Loi qui renvoie les fugitifs au Sud → Stowe en colère → Uncle Tom's Cabin." },
+{ id:"m3q13", m:"m3", t:"tf", q:"Uncle Tom's Cabin is often cited as one of the causes of the American Civil War.", a:true,
+  e:"Vrai. Le roman a eu un énorme impact sur l'opinion du Nord.",
+  s:"Oui, ce livre a beaucoup choqué et a poussé vers la guerre." },
+{ id:"m3q14", m:"m3", t:"mcq", q:"Gone With the Wind (Margaret Mitchell, 1936) belongs to which genre?",
+  o:["Abolitionist novel","Slave narrative","Plantation novel with a nostalgic, pro-slavery outlook","Protest novel"], a:2,
+  e:"C'est un « plantation novel » : vision nostalgique de l'esclavage et idéalisation du Sud. Le film a été retiré d'HBO puis remis avec une introduction contextuelle.",
+  s:"Autant en emporte le vent = le Sud idéalisé, pro-esclavage." },
+{ id:"m3q15", m:"m3", t:"fill", q:"What line symbolically separated the free North from the slave South? (The M… & D… Line)", a:["mason dixon","mason-dixon","mason & dixon","mason and dixon","mason-dixon line","mason dixon line"],
+  e:"La Mason-Dixon Line, frontière symbolique entre le Nord libre et le Sud esclavagiste.",
+  s:"Mason-Dixon = la frontière Nord/Sud." },
+{ id:"m3e1", m:"m3", t:"essay", q:"Compare slave narratives and slavery novels: how did each genre contribute to (or resist) the abolition of slavery? Write a structured paragraph.",
+  k:[{p:"Definition of slave narrative (first-person, former slave)",w:["first-person","first person","former slave","autobiograph"]},{p:"Examples: Douglass, Northup, Jacobs",w:["douglass","northup","jacobs"]},{p:"Abolitionist novel: Uncle Tom's Cabin / Stowe",w:["stowe","uncle tom"]},{p:"Fugitive Slave Act",w:["fugitive slave"]},{p:"Pro-slavery plantation novel: Gone With the Wind",w:["gone with the wind","plantation","mitchell"]}],
+  model:"Slave narratives are first-person accounts written by former slaves who freed themselves, mostly between 1830 and 1860. Frederick Douglass, Solomon Northup and Harriet Jacobs turned their own experience into testimony: by showing how literacy was forbidden or how the slave-breaker Covey “succeeded in breaking” him, Douglass exposed the dehumanizing system from within. Slavery novels, on the other hand, are fictions. Harriet Beecher Stowe, infuriated by the Fugitive Slave Act renewed in 1850, wrote Uncle Tom's Cabin, an abolitionist bestseller often cited as one of the causes of the Civil War. Yet fiction could also serve the opposite cause: plantation novels such as Margaret Mitchell's Gone With the Wind (1936) looked back on slavery with nostalgia and idealized the South. Literature thus appears as a battlefield where testimony and imagination either resist or reinforce oppression." },
+
+/* ================= M4 — HARRIET JACOBS ================= */
+{ id:"m4q1", m:"m4", t:"mcq", q:"Under which pseudonym is the preface of Incidents in the Life of a Slave Girl signed?",
+  o:["Linda Brent","Harriet Beecher","Mary Prince","Sethe Garner"], a:0,
+  e:"Linda Brent. Jacobs explique : « I have concealed the names of places, and given persons fictitious names » pour protéger les autres (« kind and considerate towards others »), pas elle-même.",
+  s:"Harriet Jacobs = Linda Brent (faux nom pour protéger les gens)." },
+{ id:"m4q2", m:"m4", t:"mcq", q:"“READER, be assured this narrative is no fiction.” What is the effect of “no fiction” (without article)?",
+  o:["It makes the sentence ungrammatical","It makes the word “fiction” more emphatic","It shows she is uneducated","It is a typo"], a:1,
+  e:"L'absence d'article indéfini (« no fiction » au lieu de « not a fiction ») rend le mot plus emphatique : elle insiste sur la vérité de son récit.",
+  s:"« No fiction » = vraiment PAS inventé. C'est plus fort." },
+{ id:"m4q3", m:"m4", t:"mcq", q:"Whom does Jacobs mainly want to address and convince?",
+  o:["Southern slaveholders","The women of the North","Enslaved men","British readers"], a:1,
+  e:"« I do earnestly desire to arouse the women of the North to a realizing sense of the condition of two millions of women at the South ». Elle ajoute son « testimony » pour convaincre les États libres.",
+  s:"Elle parle aux femmes du Nord pour les réveiller." },
+{ id:"m4q4", m:"m4", t:"mcq", q:"“I wish I was more competent to the task I have undertaken.” How would you describe this tone?",
+  o:["Arrogant","Self-deprecating","Ironic","Aggressive"], a:1,
+  e:"Self-deprecating : elle se dévalorise (« my readers will excuse my deficiencies »). C'est aussi une stratégie : elle ne parle pas pour attirer l'attention sur elle mais au service d'une cause.",
+  s:"Elle se rabaisse (modestie)." },
+{ id:"m4q5", m:"m4", t:"mcq", q:"“My mother's mistress was the daughter of my grandmother's mistress.” What does this reveal?",
+  o:["That the families were friends","That enslaved people were property passed down from one generation to the next","That the mistress was kind","That slavery ended with the grandmother"], a:1,
+  e:"Les esclaves étaient légalement une propriété matérielle transmise en héritage. On peut dessiner deux arbres généalogiques parallèles : celui des maîtres et celui des esclaves.",
+  s:"Les esclaves passaient de mère en fille… comme un meuble en héritage." },
+{ id:"m4q6", m:"m4", t:"mcq", q:"What does the story of Jacobs' father (a carpenter paying $200 a year to his mistress) show?",
+  o:["That slaves could become rich","That slavery was a financial system of extortion of labor and money","That her father was free","That carpenters were respected in the South"], a:1,
+  e:"Pour travailler, il doit payer sa maîtresse ; ce qu'il gagne en plus doit servir à racheter ses enfants… au maître. « The black slave is always the loser » : le système est vicieux.",
+  s:"Il paie pour travailler et paie pour racheter ses enfants : le maître gagne toujours." },
+{ id:"m4q7", m:"m4", t:"mcq", q:"“She had bequeathed me to her sister's daughter, a child of five years old.” What does this underline?",
+  o:["The generosity of the mistress","The absurdity of slavery: the enslaved girl is treated as an object, almost a toy","The importance of education","Jacobs' love for children"], a:1,
+  e:"Être « léguée » à une enfant de 5 ans montre que les esclaves ne sont pas des sujets mais des objets, comme un jouet.",
+  s:"On la donne à une petite fille comme une poupée." },
+{ id:"m4q8", m:"m4", t:"mcq", q:"Which figure of speech is “God-breathing machines”?",
+  o:["Anaphora","Oxymoron","Synecdoche","Epiphora"], a:1,
+  e:"Oxymore : « God-breathing » (humanité, âme donnée par Dieu) contre « machines » (objets, outils). Il expose la logique déshumanisante de l'esclavage.",
+  s:"Humain + machine = deux contraires collés = oxymore." },
+{ id:"m4q9", m:"m4", t:"mcq", q:"Why does Jacobs call learning to read and spell a “privilege”?",
+  o:["Because reading was boring","Because whites made it a crime to teach slaves to read, fearing literacy would threaten slavery","Because books were expensive","Because only girls could learn"], a:1,
+  e:"Les Blancs avaient intérêt à garder les esclaves illettrés : des lois interdisaient de leur apprendre à lire. L'alphabétisation menaçait la dépendance sur laquelle reposait le système.",
+  s:"Savoir lire = danger pour les maîtres, donc c'était rare." },
+{ id:"m4q10", m:"m4", t:"mcq", q:"What is ironic about the Bible quotation (“Thou shalt love thy neighbor as thyself”) in Jacobs' chapter?",
+  o:["It was taught to her by her father","The principle of the Golden Rule was transmitted to her by the very woman who owned her","It comes from the Koran","She rejects religion"], a:1,
+  e:"Ironie : la Règle d'or lui est enseignée par sa maîtresse, qui la possède. Les auteurs noirs ont souligné l'hypocrisie du christianisme esclavagiste (Douglass : « religious slaveholders are the worst »).",
+  s:"La maîtresse enseigne « aime ton prochain »… tout en possédant une esclave." },
+{ id:"m4q11", m:"m4", t:"tf", q:"In the first chapter, Jacobs balances moments of childhood affection with the injustice of slavery to raise both sympathy and outrage.", a:true,
+  e:"Vrai : c'est la conclusion de l'« exit ticket ». L'amour n'empêche pas que les enfants soient vendus ou hérités comme des objets.",
+  s:"Douceur + injustice = le lecteur est ému ET révolté." },
+{ id:"m4q12", m:"m4", t:"mcq", q:"What is implied by the word “mulattoes” used to describe Jacobs' parents?",
+  o:["They came from the Caribbean","They had white ancestors, because enslaved women were raped by their white masters","They were free people","They were Native Americans"], a:1,
+  e:"Leur peau claire implique une ascendance blanche, conséquence des viols commis par les maîtres. Les propriétaires revendiquaient la descendance des femmes esclaves : la reproduction était liée au capitalisme.",
+  s:"Peau claire = ancêtres blancs = violences des maîtres." },
+{ id:"m4e1", m:"m4", t:"essay", q:"Analyze how Harriet Jacobs presents slavery as an economic system that turns human beings into property. Use at least two quotations.",
+  k:[{p:"Slaves as inherited property",w:["mistress","inherit","bequeath","generation","property"]},{p:"The father's $200 / extortion",w:["father","carpenter","two hundred","200","extort"]},{p:"The grandmother's crackers / profit",w:["cracker","grandmother","profit"]},{p:"Oxymoron “God-breathing machines”",w:["god-breathing","machine","oxymoron"]},{p:"Quotations with analysis",w:["“","\"","l."]}],
+  model:"Harriet Jacobs exposes slavery as an economic system that reduces human beings to commodities. The sentence “My mother's mistress was the daughter of my grandmother's mistress” shows that enslaved people were passed down like property from one generation of owners to the next. Even work becomes a trap: her father, a skilled carpenter, had to pay his mistress “two hundred dollars a year” to be allowed to work, and his earnings, meant to buy back his children, would only go back to the master. Likewise, her grandmother's profits from baking crackers ultimately benefit her owners. This logic culminates in the oxymoron “God-breathing machines”, which confronts the humanity of the enslaved, endowed with a soul, with their reduction to instruments of labor. By revealing that the slave “is always the loser”, Jacobs turns her personal narrative into a powerful indictment of the system." },
+
+/* ================= M5 — AFRICAN AMERICAN LITERATURE 20TH C. ================= */
+{ id:"m5q1", m:"m5", t:"mcq", q:"“Black literature is taught as sociology, as tolerance, not as a serious, rigorous art form.” Who said this?",
+  o:["Richard Wright","James Baldwin","Toni Morrison","W.E.B. Du Bois"], a:2,
+  e:"Toni Morrison. D'où la consigne du cours : ne pas considérer les romans afro-américains comme seulement politiques, mais voir comment les auteurs veulent changer la société à travers l'art.",
+  s:"Morrison : « Lisez-nous comme de l'art, pas comme de la sociologie. »" },
+{ id:"m5q2", m:"m5", t:"mcq", q:"What does W.E.B. Du Bois call the feeling of being “an American, a Negro; two souls, two thoughts”?",
+  o:["Wholeness","Twoness (double consciousness)","Invisibility","Blackness"], a:1,
+  e:"« One ever feels his twoness » (The Souls of Black Folk, 1903) : deux âmes, deux idéaux en guerre dans un seul corps noir. C'est la dualité et le conflit permanent des Afro-Américains.",
+  s:"Twoness = se sentir coupé en deux : Américain ET Noir." },
+{ id:"m5q3", m:"m5", t:"mcq", q:"Which Richard Wright protagonist is on a quest for “wholeness”?",
+  o:["Bigger Thomas in Native Son","The Invisible Man","Shadrack","Sethe"], a:0,
+  e:"Bigger Thomas (Native Son, 1940), dans les taudis de Chicago dans les années 1930 : « never had he felt a sense of wholeness ». Écho direct au « twoness » de Du Bois.",
+  s:"Bigger = cherche à être entier, pas coupé en deux." },
+{ id:"m5q4", m:"m5", t:"mcq", q:"How did W.E.B. Du Bois describe Black Boy (1945)?",
+  o:["A slave narrative","A fictionalized autobiography","A protest poem","A gothic novel"], a:1,
+  e:"Une « fictionalized autobiography » : objet littéraire hybride, qui annonce l'autofiction. C'est aussi un Bildungsroman (roman d'apprentissage).",
+  s:"Black Boy = autobiographie un peu romancée." },
+{ id:"m5q5", m:"m5", t:"fill", q:"What German word designates a coming-of-age novel (e.g. Black Boy, Invisible Man)?", a:["bildungsroman"],
+  e:"Bildungsroman = roman d'apprentissage / de formation.",
+  s:"Bildungsroman = l'histoire d'un jeune qui grandit." },
+{ id:"m5q6", m:"m5", t:"mcq", q:"What is the central metaphor of Ralph Ellison's Invisible Man (1952)?",
+  o:["The veil","Invisibility: people refuse to see him","The bluest eye","The racial house"], a:1,
+  e:"« I am invisible, understand, simply because people refuse to see me. » Il vit dans un trou éclairé de 1 369 ampoules : « Light confirms my reality, gives birth to my form. »",
+  s:"On ne le voit pas, pas parce qu'il est fantôme, mais parce qu'on refuse de le voir." },
+{ id:"m5q7", m:"m5", t:"mcq", q:"Which features characterize Ellison's language and aesthetics?",
+  o:["Formal Victorian English","Idiomatic vernacular of Harlem, rhythm and magic realism","Minimalism and silence","Free verse poetry"], a:1,
+  e:"Ellison utilise la langue vernaculaire et idiomatique de Harlem, un sens du rythme et le réalisme magique (« the bright magic of a fairy-tale »).",
+  s:"Ellison = langue de la rue de Harlem + rythme + un peu de magie." },
+{ id:"m5q8", m:"m5", t:"mcq", q:"How did James Baldwin develop his voice as a writer?",
+  o:["By writing for newspapers","By delivering sermons from the age of 14 (son of a preacher)","By studying in Paris","By translating French novels"], a:1,
+  e:"Fils de pasteur, il prêche dès 14 ans : d'où un style rythmé, oralisé et émotionnel.",
+  s:"Baldwin a appris à écrire en prêchant à l'église." },
+{ id:"m5q9", m:"m5", t:"mcq", q:"What were the Jim Crow laws?",
+  o:["Laws abolishing slavery","Racial segregation laws (from 1877 to the mid-1960s)","Laws giving land to freed slaves","Immigration laws"], a:1,
+  e:"Les lois Jim Crow instauraient la ségrégation raciale dans le Sud, de la fin de la Reconstruction (1877) au mouvement des droits civiques (milieu des années 1960).",
+  s:"Jim Crow = la ségrégation." },
+{ id:"m5q10", m:"m5", t:"mcq", q:"The Great Migration (about 1910/1916-1970) was…",
+  o:["The migration of Europeans to America","An economic exodus of about 6 million African Americans from the South to the North","The Middle Passage","The flight of slaves to Canada"], a:1,
+  e:"Environ 6 millions d'Afro-Américains quittent le Sud rural pour les villes du Nord, à la recherche de meilleures opportunités civiques et économiques. La ségrégation dans le Nord devient un sujet majeur de Wright.",
+  s:"6 millions de Noirs partent du Sud vers les villes du Nord." },
+{ id:"m5q11", m:"m5", t:"mcq", q:"Who promoted the phrase “Black Power” in 1966?",
+  o:["Jesse Jackson","Stokely Carmichael","Martin Luther King","W.E.B. Du Bois"], a:1,
+  e:"Stokely Carmichael (1966) → les médias passent de « negro » à « black ». Jesse Jackson promeut « African American » en 1988.",
+  s:"1966 Carmichael = Black Power. 1988 Jackson = African American." },
+{ id:"m5q12", m:"m5", t:"fill", q:"What does NAACP (founded 1909) stand for? National Association for the Advancement of … People", a:["colored","coloured"],
+  e:"National Association for the Advancement of Colored People.",
+  s:"Colored." },
+{ id:"m5q13", m:"m5", t:"tf", q:"Du Bois first believed that sociology could solve racism, then turned to active protest, and died disillusioned in Ghana.", a:true,
+  e:"Vrai. Il s'oppose aussi à Booker T. Washington, qui pensait que les Afro-Américains devaient accepter la ségrégation et travailler pour réussir économiquement.",
+  s:"Du Bois : d'abord la science, puis la lutte, puis la déception." },
+{ id:"m5q14", m:"m5", t:"mcq", q:"What did Baldwin say about Richard Wright's Black Boy?",
+  o:["That it was too violent","That it expressed for the first time the sorrow, rage and bitterness eating up his life — Wright became his ally, witness and father","That it was a failure","That it copied Ellison"], a:1,
+  e:"« He became my ally and my witness, and alas! my father » : filiation littéraire (et tension) entre Wright et Baldwin.",
+  s:"Wright = le « père » littéraire de Baldwin." },
+{ id:"m5e1", m:"m5", t:"essay", q:"From Du Bois' “twoness” to Wright's “wholeness” and Ellison's invisibility: write a paragraph showing how 20th-century African American writers explored identity.",
+  k:[{p:"Du Bois — twoness / double consciousness",w:["du bois","twoness","double"]},{p:"Wright — Bigger Thomas / wholeness",w:["wright","bigger","wholeness","native son"]},{p:"Ellison — invisibility",w:["ellison","invisib"]},{p:"Context: Jim Crow / Great Migration",w:["jim crow","migration","segregation"]},{p:"Art, not just sociology",w:["sociology","art form","aesthetic"]}],
+  model:"Twentieth-century African American writers made identity a central literary question. In The Souls of Black Folk (1903), W.E.B. Du Bois described the “twoness” of being “an American, a Negro; two souls, two thoughts”, a permanent inner conflict. Richard Wright dramatized this split in Native Son (1940): Bigger Thomas, trapped in the Chicago slums after the Great Migration, has never “felt a sense of wholeness”. Ralph Ellison's Invisible Man (1952) pushes the question further through the metaphor of invisibility: the narrator is unseen “simply because people refuse to see” him. Yet, as Toni Morrison insisted, these works should not be read as sociology only: Ellison's vernacular rhythms and magic realism show that the protest against Jim Crow America is also an artistic gesture." },
+
+/* ================= M6 — BALDWIN ================= */
+{ id:"m6q1", m:"m6", t:"mcq", q:"What does the title “My Dungeon Shook” allude to?",
+  o:["A slave revolt","The biblical story of Paul and Silas freed from prison by an earthquake","A prison in Harlem","Dickens' Oliver Twist"], a:1,
+  e:"Allusion biblique : Paul et Silas, injustement emprisonnés, sont libérés par un tremblement de terre. Le titre annonce une libération.",
+  s:"Dungeon = cachot. Il tremble → libération, comme dans la Bible." },
+{ id:"m6q2", m:"m6", t:"mcq", q:"Why is the date of the letter (1963) significant?",
+  o:["It is Baldwin's 50th birthday","It marks the 100th anniversary of the Emancipation Proclamation, in the midst of the Civil Rights Movement","It is the year slavery began","It is the year of the Great Migration"], a:1,
+  e:"1er janvier 1863 : Lincoln proclame l'émancipation. Cent ans plus tard, en plein mouvement des droits civiques, Baldwin écrit que le pays célèbre « one hundred years of freedom one hundred years too early ».",
+  s:"1863 → 1963 = 100 ans d'une liberté qui n'est pas encore réelle." },
+{ id:"m6q3", m:"m6", t:"mcq", q:"“The country is celebrating one hundred years of freedom one hundred years too early.” What does Baldwin mean?",
+  o:["That the celebration is badly organized","That a century later, Black Americans are still fighting racism, poverty and violence","That slavery ended in 1963","That freedom will come in 2063 automatically"], a:1,
+  e:"La liberté proclamée en 1863 n'est pas effective : le racisme, la pauvreté et la violence persistent.",
+  s:"On fête une liberté qui n'existe pas encore vraiment." },
+{ id:"m6q4", m:"m6", t:"mcq", q:"What is the nature of Baldwin's document, and why is it ambivalent?",
+  o:["A novel disguised as a letter","A private, intimate letter to his nephew that is also published in a national magazine","A speech given in a church","A newspaper article"], a:1,
+  e:"Forme épistolaire intime (« My dear James », « baby », souvenirs de famille) mais publiée dans un magazine national : la tension entre adresse privée et public est au cœur de l'efficacité du texte. Le lecteur a l'impression d'écouter aux portes.",
+  s:"Lettre privée… lue par toute l'Amérique." },
+{ id:"m6q5", m:"m6", t:"mcq", q:"“I know… I know…” — which figure of speech is this?",
+  o:["Anaphora","Oxymoron","Synecdoche","Antithesis"], a:0,
+  e:"Anaphore : répétition en début de phrases → emphase, rythme, autorité et poids émotionnel. Ton lyrique, comme un discours ou un chant.",
+  s:"Même mot répété au DÉBUT = anaphore." },
+{ id:"m6q6", m:"m6", t:"mcq", q:"“It is the innocence which constitutes the crime.” What does Baldwin mean?",
+  o:["Children are guilty","White Americans' claim to innocence — refusing to see or admit racism — is itself a form of guilt","Innocent people go to jail","Crime is unavoidable"], a:1,
+  e:"Paradoxe : prétendre ne pas savoir, refuser de savoir, rend responsable de la souffrance qui continue. Ce déni est le crime.",
+  s:"« Je ne savais pas » n'est pas une excuse : refuser de voir, c'est coupable." },
+{ id:"m6q7", m:"m6", t:"mcq", q:"“It is the innocence which constitutes the crime” is an example of…",
+  o:["Anaphora","Paradox","Epiphora","Synecdoche"], a:1,
+  e:"Paradoxe : énoncé qui semble se contredire mais contient une vérité profonde. (« that the authors of devastation should also be innocent » = antithèse.)",
+  s:"Innocent ET coupable en même temps = paradoxe." },
+{ id:"m6q8", m:"m6", t:"mcq", q:"Why does Baldwin refer to Charles Dickens?",
+  o:["Because Dickens was African American","Dickens, universally respected, depicted the misery of the poor: Harlem's struggle belongs to a long history of poverty and exploitation","Because Dickens visited Harlem","To mock English literature"], a:1,
+  e:"Dickens (Oliver Twist) dépeint la misère des classes populaires de Londres. En le citant plutôt qu'un auteur afro-américain, Baldwin montre que la lutte de Harlem n'est pas seulement raciale.",
+  s:"Dickens = la pauvreté de Londres. Harlem = même misère." },
+{ id:"m6q9", m:"m6", t:"fill", q:"“I have begun this letter five times and torn it up five ____.”", a:["times"],
+  e:"Cette ouverture montre la difficulté de la lettre : Baldwin aime son neveu mais doit le préparer aux dures réalités. C'est à la fois une lettre d'amour et un avertissement.",
+  s:"Five times : c'est dur d'écrire ça à quelqu'un qu'on aime." },
+{ id:"m6q10", m:"m6", t:"tf", q:"Both Jacobs and Baldwin advocate violence as the solution to racism.", a:false,
+  e:"Faux. Aucun des deux ne prône la violence : ils font appel à l'empathie — Jacobs par la confession intime, Baldwin par une guidance affectueuse.",
+  s:"Non, ils misent sur l'empathie, pas la violence." },
+{ id:"m6e1", m:"m6", t:"essay", q:"Compare and contrast the tone of Baldwin's letter with Harriet Jacobs' preface, and conclude on both authors' projects (15 lines min.).",
+  k:[{p:"Both blend literature, politics and intimacy",w:["intima","private","personal"]},{p:"Jacobs addresses Northern white women / anonymous Reader",w:["north","women","reader","anonymous"]},{p:"Baldwin addresses his nephew, published publicly",w:["nephew","james","magazine","public"]},{p:"Contrast: testimony vs lyrical rhetoric",w:["testimony","lyric","rhetoric","sympathy"]},{p:"Neither advocates violence: appeal to empathy",w:["violence","empathy"]},{p:"Linking words (whereas, while, both…)",w:["whereas","while","both","however","unlike"]}],
+  model:"By addressing a personal audience, both Harriet Jacobs and James Baldwin blend literature, politics and intimacy. Jacobs speaks confidentially to mostly white Northern female readers — her famous “READER, be assured this narrative is no fiction” — thereby transforming the political violence of slavery into an intimate and compelling testimony. Baldwin, for his part, writes to his nephew James with familial warmth (“My dear namesake”), yet publishes his letter in a national magazine, so that the private address becomes public. While Jacobs relies on lived experience and detailed narrative to win the sympathy of anonymous readers, sometimes in a self-deprecating tone, Baldwin blends love and warning through lyrical rhetoric, with anaphoras (“I know… I know”) and paradoxes (“it is the innocence which constitutes the crime”). In both cases, the private voice becomes a vehicle for political critique. Finally, neither of them advocates violence as a solution to racism: they appeal to empathy — Jacobs through the intimate confession of slavery's cruelty, Baldwin through loving guidance." },
+
+/* ================= M7 — TONI MORRISON ================= */
+{ id:"m7q1", m:"m7", t:"fill", q:"What was Toni Morrison's birth name? (Chloe Ardelia …)", a:["wofford"],
+  e:"Chloe Ardelia Wofford, née en 1931 à Lorain, Ohio. Morrison vient de son mari (Harold Morrison).",
+  s:"Wofford." },
+{ id:"m7q2", m:"m7", t:"mcq", q:"Where was Toni Morrison born?",
+  o:["Harlem, New York","Lorain, Ohio","Jackson, Mississippi","Chicago, Illinois"], a:1,
+  e:"Lorain, Ohio (1931). L'Ohio est aussi le cadre de Sula (Medallion) et de The Bluest Eye.",
+  s:"Ohio → Lorain." },
+{ id:"m7q3", m:"m7", t:"mcq", q:"When did Toni Morrison win the Nobel Prize in Literature?",
+  o:["1987","1993","2001","1973"], a:1,
+  e:"1993. Beloved a reçu le Pulitzer en 1987. Le comité Nobel : « best known for her nuanced discussion of race in America ».",
+  s:"Nobel 1993. Pulitzer 1987 (Beloved)." },
+{ id:"m7q4", m:"m7", t:"mcq", q:"Put Morrison's novels in chronological order:",
+  o:["Sula → The Bluest Eye → Beloved","The Bluest Eye (1970) → Sula (1973) → Beloved (1987)","Beloved → Sula → The Bluest Eye","The Bluest Eye → Beloved → Sula"], a:1,
+  e:"The Bluest Eye (1970), Sula (1973), Beloved (1987, Pulitzer). Sula est donc son 2e roman.",
+  s:"Bluest Eye (1er) → Sula (2e) → Beloved." },
+{ id:"m7q5", m:"m7", t:"mcq", q:"What did Morrison find most interesting to write about?",
+  o:["Confrontations with white people","What is going on within the Black community","European history","Science fiction"], a:1,
+  e:"« The black narrative has always been understood to be a confrontation with some white people… They're not terribly interesting to me. What is interesting to me is what is going on within the community. »",
+  s:"Elle écrit sur la vie DANS la communauté noire." },
+{ id:"m7q6", m:"m7", t:"mcq", q:"What was Morrison's job at Random House, and why does it make her a literary activist?",
+  o:["Journalist covering politics","Editor promoting other Black writers such as Angela Davis and Muhammad Ali","Translator","Lawyer"], a:1,
+  e:"Éditrice chez Random House (années 1960-80), elle publie et promeut d'autres auteurs (Angela Davis, Muhammad Ali). Elle fait le pont entre universitaires et grand public (Oprah, Obama).",
+  s:"Éditrice → elle aide d'autres auteurs noirs à être publiés." },
+{ id:"m7q7", m:"m7", t:"mcq", q:"Who was Margaret Garner, and how is she linked to Morrison?",
+  o:["Morrison's mother","A real enslaved woman whose story inspired Sethe in Beloved","A character in Sula","A critic of Morrison"], a:1,
+  e:"Margaret Garner, esclave fugitive qui tua sa fille plutôt que de la voir reprise en esclavage, devient Sethe dans Beloved : la fiction et l'imagination donnent corps aux voix du passé, mieux que la sociologie ou l'histoire.",
+  s:"Femme réelle → personnage de Beloved (Sethe)." },
+{ id:"m7q8", m:"m7", t:"mcq", q:"In her essay “Home” (1997), what does Morrison want to do with the “racial house”?",
+  o:["Destroy all houses","Rebuild it so it is not a windowless prison but an open house with windows and doors — or transform it completely","Leave it as it is","Move to Europe"], a:1,
+  e:"« not a windowless prison […] but rather an open house, grounded, yet generous in its supply of windows and doors ». C'est aussi transformer les structures de la littérature, du roman et de la langue.",
+  s:"Transformer la « maison raciale » en maison ouverte." },
+{ id:"m7q9", m:"m7", t:"mcq", q:"What is intersectionality?",
+  o:["The study of road crossings in novels","The way several forms of discrimination (race, gender, class…) overlap and combine","A narrative technique","A jazz style"], a:1,
+  e:"Concept (Kimberlé Crenshaw, 1989) : les discriminations se croisent et se cumulent. Sula, p. 52 : Nel et Sula ont découvert « that they were neither white nor male ».",
+  s:"Être femme ET noire = double discrimination qui se croise." },
+{ id:"m7q10", m:"m7", t:"fill", q:"Complete the Sula quotation (p. 52): “they were neither white nor ____, and that all triumph and freedom was forbidden to them”.", a:["male"],
+  e:"« neither white nor male » : illustration parfaite de l'intersectionnalité. Elles décident alors de « créer quelque chose d'autre à être ».",
+  s:"Ni blanches ni hommes." },
+{ id:"m7q11", m:"m7", t:"mcq", q:"Which literary movement does Morrison's aesthetics inherit from?",
+  o:["Romanticism","Modernism","Realism","Classicism"], a:1,
+  e:"Le modernisme : fragmentation, intertextualité, stream of consciousness, points de vue multiples, chronologie bouleversée.",
+  s:"Modernisme (Woolf, Joyce, Faulkner)." },
+{ id:"m7q12", m:"m7", t:"mcq", q:"Which thinker is associated with the concept of “polyphony” in the novel?",
+  o:["Gérard Genette","Mikhail Bakhtin","William James","Theodor Adorno"], a:1,
+  e:"Mikhaïl Bakhtine (1895-1975) : « a plurality of independent and unmerged voices and consciousnesses » (à propos de Dostoïevski). Un roman polyphonique expose plusieurs points de vue et exige la participation active du lecteur.",
+  s:"Bakhtine = polyphonie = plusieurs voix." },
+{ id:"m7q13", m:"m7", t:"mcq", q:"Stream of consciousness is associated in the course with…",
+  o:["William James / Virginia Woolf","Genette / Barthes","Du Bois / Wright","Auden / Yeats"], a:0,
+  e:"Le terme vient du psychologue William James ; Virginia Woolf en est une grande praticienne. Technique qui rend le flux des impressions visuelles, auditives, physiques, associatives… d'un personnage.",
+  s:"Flux de conscience = William James (le mot) + Woolf (le style)." },
+{ id:"m7q14", m:"m7", t:"mcq", q:"Why does Morrison compare her work to jazz?",
+  o:["Because she was a jazz singer","She wants it to be demanding and sophisticated yet emotionally accessible to many people","Because her novels are about musicians","Because jazz is improvised and unplanned"], a:1,
+  e:"« I would like my work to do two things: be as demanding and sophisticated as I want it to be, and at the same time be accessible in a sort of emotional way to lots of people, just like jazz. »",
+  s:"Jazz = complexe mais touche tout le monde." },
+{ id:"m7q15", m:"m7", t:"tf", q:"An analepsis is a flash-forward and a prolepsis is a flashback.", a:false,
+  e:"Faux, c'est l'inverse : analepse = retour en arrière (flashback), prolepse = anticipation (flash-forward).",
+  s:"ANA = arrière (comme ANcien). PRO = en avant (PROgrès)." },
+{ id:"m7e1", m:"m7", t:"essay", q:"“Why literature?” For Toni Morrison, “because it wasn't there.” Explain her conception of literature in a paragraph, with examples from her life and works.",
+  k:[{p:"“Because it wasn't there” / making silence speak",w:["wasn't there","silence","unspeakable","unheard"]},{p:"Margaret Garner → Beloved",w:["garner","beloved","sethe"]},{p:"Literary activism (editor, Random House)",w:["editor","random house","activis"]},{p:"Not sociology but art / aesthetics",w:["sociology","art","aesthetic","jazz"]},{p:"The racial house / Home",w:["house","home"]}],
+  model:"For Toni Morrison, writing is first a response to an absence: she wrote “because it wasn't there”, in order to let the unheard, the unspeakable and the unspoken be heard. Fiction, through imagination and empathy, can embody voices of the past that history and sociology fail to capture: the real story of Margaret Garner thus becomes Sethe's in Beloved. This conviction also made her a literary activist: as an editor at Random House she promoted other writers such as Angela Davis. Yet Morrison refused to reduce Black literature to “sociology” or “tolerance”: like jazz, her novels aim to be demanding and sophisticated while remaining emotionally accessible. Ultimately, literature is a way of transforming structures — as she writes in “Home”, of rebuilding the “racial house” into “an open house” with windows and doors." },
+
+/* ================= M8 — APPROACHING SULA ================= */
+{ id:"m8q1", m:"m8", t:"mcq", q:"Who is the epigraph of Sula taken from?",
+  o:["William Faulkner","Tennessee Williams, The Rose Tattoo","Langston Hughes","Zora Neale Hurston"], a:1,
+  e:"Tennessee Williams, dramaturge américain, The Rose Tattoo (1950) : « Nobody knew my rose of the world but me… I had too much glory. They don't want glory like that in nobody's heart. » La rose annonce la tache de naissance de Sula.",
+  s:"Tennessee Williams → la rose → la tache de Sula." },
+{ id:"m8q2", m:"m8", t:"mcq", q:"What is an epigraph?",
+  o:["The last sentence of a novel","A quotation set at the beginning of a literary work to suggest its theme","A dedication to a family member","A summary on the back cover"], a:1,
+  e:"Une épigraphe est une citation placée au début d'une œuvre (ou d'une partie) pour en suggérer le thème. C'est un élément du paratexte.",
+  s:"Épigraphe = citation au début du livre." },
+{ id:"m8q3", m:"m8", t:"mcq", q:"Who defined the concept of “paratext”?",
+  o:["Mikhail Bakhtin","Gérard Genette","Roland Barthes","Toni Morrison"], a:1,
+  e:"Gérard Genette (1930-2018) : éléments dans le livre (péritexte : titre, épigraphe, préface…) et hors du livre (épitexte : interviews…) qui influencent la perception du texte.",
+  s:"Genette = paratexte (tout ce qui entoure le texte)." },
+{ id:"m8q4", m:"m8", t:"tf", q:"The peritext is outside the book (interviews, reviews) and the epitext is inside the book (title, epigraph).", a:false,
+  e:"Faux, c'est l'inverse : péritexte = DANS le livre (péri = autour, collé au texte) ; épitexte = HORS du livre.",
+  s:"PÉRItexte = Près (dans le livre). ÉPItexte = Éloigné (hors du livre)." },
+{ id:"m8q5", m:"m8", t:"mcq", q:"What is the diegetic time span of Sula?",
+  o:["1861-1865","1919 to 1941, then 1965","1930-1960","1900-1919"], a:1,
+  e:"Les chapitres sont titrés par des années, de 1919 (Shadrack) à 1941, puis un dernier chapitre en 1965 (Nel).",
+  s:"1919 → 1941, + 1965." },
+{ id:"m8q6", m:"m8", t:"mcq", q:"How does Morrison describe the preamble of Sula in “Unspeakable Things Unspoken”?",
+  o:["As her favourite part","As a “lobby”, an entrance gate into the world of the novel — a compromise she later regretted","As a summary of the plot","As a dedication"], a:1,
+  e:"Le préambule est « a lobby », un seuil sûr et accueillant pour le lecteur extérieur. Elle dit plus tard que sa préférence aurait été « the demolition of the lobby altogether ». Le « valley man » était son compromis.",
+  s:"Le début de Sula = un hall d'entrée pour guider le lecteur." },
+{ id:"m8q7", m:"m8", t:"fill", q:"Complete the opening of Sula: “In that place, where they tore the nightshade and blackberry patches from their roots to make room for the Medallion City ____ Course…”", a:["golf"],
+  e:"Le Bottom est détruit pour construire un golf. « The violence lurks in having something torn by its roots — it will not, cannot grow again. »",
+  s:"Golf : on a rasé le quartier noir pour faire un golf." },
+{ id:"m8q8", m:"m8", t:"mcq", q:"What is the difference between the narrator and the focalizer?",
+  o:["There is none","The narrator tells the story; the focalizer is the character through whose eyes events are seen","The narrator is always a character; the focalizer is the author","The focalizer writes the dialogues"], a:1,
+  e:"Narrateur = qui raconte. Focalisateur = qui voit/perçoit. Dans Sula, le narrateur omniscient peut adopter le point de vue de différents personnages sans jamais les juger.",
+  s:"Narrateur = la voix. Focalisateur = les yeux." },
+{ id:"m8q9", m:"m8", t:"tf", q:"In Sula, the omniscient narrator constantly judges the characters and explains their actions.", a:false,
+  e:"Faux : le narrateur est omniscient mais ne juge aucun personnage et n'explique rien. C'est au lecteur d'interpréter.",
+  s:"Non, le narrateur ne juge jamais." },
+{ id:"m8q10", m:"m8", t:"mcq", q:"What does the “anti-teleological” structure of Sula mean?",
+  o:["The novel has no characters","The story does not move logically towards a purpose; it juxtaposes episodes (collage) rather than linking cause and consequence","The novel is told in reverse","The novel has a happy ending"], a:1,
+  e:"Telos = but. Structure héritée du modernisme et du collage : juxtaposition plutôt que cause/conséquence, rythme haché, explications différées (ex. la mort de Plum). Le lecteur doit reconstituer les pièces.",
+  s:"Pas de ligne droite vers une fin : des morceaux posés côte à côte." },
+{ id:"m8q11", m:"m8", t:"mcq", q:"Which chapter opens Part One of Sula?",
+  o:["1920 — Helene and Nel","1919 — Shadrack","1922 — Nel and Sula","1937 — Sula's return"], a:1,
+  e:"1919 : Shadrack, vétéran traumatisé de la Première Guerre mondiale, qui invente le National Suicide Day (3 janvier) comme stratégie de survie.",
+  s:"Le livre commence par Shadrack (1919)." },
+{ id:"m8q12", m:"m8", t:"mcq", q:"In the 1920 chapter, what is Nel's “awakening”?",
+  o:["She falls in love with Jude","She discovers her self: “I'm me. I'm not their daughter. I'm not Nel. I'm me.”","She meets Sula","She leaves Medallion"], a:1,
+  e:"Après le voyage à La Nouvelle-Orléans avec sa mère Helene (humiliée dans le train), Nel prend conscience d'elle-même : « Me ». L'onomastique (Wright = right) souligne la respectabilité de la famille.",
+  s:"Nel découvre qu'elle est « moi », une personne à part." },
+{ id:"m8q13", m:"m8", t:"mcq", q:"How is Sula linked to The Bluest Eye?",
+  o:["Same main characters","Both explore intraracial racism / self-hatred, and Morrison was disappointed that critics of The Bluest Eye ignored its aesthetics","Sula is a sequel","No link"], a:1,
+  e:"The Bluest Eye : Pecola Breedlove, self-loathing, racisme intraracial, Shirley Temple vs Bojangles. Morrison regrette que les critiques aient ignoré les critères esthétiques.",
+  s:"Même thème (se détester soi-même) + Morrison veut qu'on regarde son art." },
+{ id:"m8q14", m:"m8", t:"tf", q:"The Bottom is paradoxically situated at the top of the hills.", a:true,
+  e:"Vrai : c'est le premier paradoxe du roman (McDowell : « the Bottom situated spatially at the top »). Le roman brouille les oppositions binaires : on passe d'une logique « either/or » à une logique « both/and ».",
+  s:"Le « bas » est en haut : rien n'est simple dans Sula." },
+{ id:"m8q15", m:"m8", t:"mcq", q:"Which chapter matches “Nel and Jude — racism and manhood — Sula's departure”?",
+  o:["1921","1923","1927","1941"], a:2,
+  e:"1927 : mariage de Nel et Jude (qui épouse Nel en partie parce qu'on lui refuse le travail sur la route : racisme et virilité), et départ de Sula.",
+  s:"1927 = mariage + départ de Sula." },
+{ id:"m8e1", m:"m8", t:"essay", q:"How does the narrative structure of Sula (focalization, chronology, paratexts) invite the reader to participate actively? Write a structured paragraph.",
+  k:[{p:"Chapters titled by years / diegetic time 1919-1965",w:["1919","year","chapter","1965"]},{p:"Omniscient narrator who does not judge / shifting focalization",w:["omniscient","focaliz","judge","point of view"]},{p:"Polyphony (Bakhtin)",w:["polyphon","bakhtin","voices"]},{p:"Anti-teleological / fragmentation / collage / ellipses",w:["teleolog","fragment","collage","ellips","juxtapos"]},{p:"Paratexts: epigraph, preamble",w:["epigraph","preamble","paratext","lobby","rose tattoo"]}],
+  model:"From its threshold, Sula requires the reader's active participation. Its paratexts already set a puzzle: the epigraph from Tennessee Williams' The Rose Tattoo announces a mysterious “rose”, and the preamble, which Morrison called a “lobby”, guides an outside reader into a neighborhood that no longer exists. The chapters, titled by years from 1919 to 1941 and then 1965, are separated by ellipses and juxtaposed like a collage rather than linked by cause and consequence: the structure is anti-teleological, and explanations — such as the reasons for Plum's death — are often delayed. Moreover, the omniscient narrator never judges, while the focalization shifts from Shadrack to Nel, Eva or the community. This polyphony, in Bakhtin's sense of “unmerged voices”, leaves the reader to piece the story together and to question their own judgments." },
+
+/* ================= M9 — SULA THEMES ================= */
+{ id:"m9q1", m:"m9", t:"mcq", q:"What is the central question of CM7 on Sula?",
+  o:["Is Sula a good mother?","To what extent is individual freedom constrained by the community?","Is Shadrack mad?","Why did Sula leave Medallion?"], a:1,
+  e:"Sula = la vie et la mort d'un quartier. La liberté individuelle est-elle contrainte par la communauté ? Y a-t-il des limites qui devraient restreindre les actions individuelles ? Le roman s'intéresse aux marginaux (misfits).",
+  s:"Individu libre VS communauté." },
+{ id:"m9q2", m:"m9", t:"mcq", q:"How does Jude see Sula's birthmark?",
+  o:["As a stemmed rose","As a copperhead / rattlesnake","As Hannah's ashes","As a tadpole"], a:1,
+  e:"Jude, qui va la désirer puis l'abandonner, y voit « a copperhead », « that rattlesnake over her eye » : un serpent, image de la tentation et du danger.",
+  s:"Jude = serpent (danger, tentation)." },
+{ id:"m9q3", m:"m9", t:"mcq", q:"How does Shadrack see Sula's birthmark?",
+  o:["As a rose","As a snake","As a tadpole","As a scar"], a:2,
+  e:"« She had a tadpole over her eye (that was how he knew she was a friend — she had the mark of the fish he loved) ». Pour lui, elle est une amie.",
+  s:"Shadrack = têtard (il aime les poissons → amie)." },
+{ id:"m9q4", m:"m9", t:"mcq", q:"What does the community finally decide the birthmark is?",
+  o:["A stemmed rose","Hannah's ashes, marking her from the very beginning","A sign of God","A tadpole"], a:1,
+  e:"Après l'incident de Teapot's Mamma : « It was not a stemmed rose, or a snake, it was Hannah's ashes marking her from the very beginning » (p. 114). Sula a regardé sa mère brûler.",
+  s:"Pour la communauté = les cendres de sa mère → signe du mal." },
+{ id:"m9q5", m:"m9", t:"mcq", q:"What is the main conclusion about the birthmark?",
+  o:["It is a real snake","The same mark is seen differently depending on each viewer's preconceptions; Sula helps others define themselves","It disappears at the end","It proves Sula is evil"], a:1,
+  e:"1) Chacun voit la marque selon ses préjugés ; 2) identifier une forme permet de contrôler l'inconnu effrayant. « She never competed; she simply helped others define themselves » (p. 95).",
+  s:"La tache est un miroir : on y voit ce qu'on pense déjà." },
+{ id:"m9q6", m:"m9", t:"fill", q:"Which figure of speech uses a part for the whole, as in “he asked for her hand”?", a:["synecdoche","synecdoque"],
+  e:"Synecdoque : la partie désigne le tout. Dans le cours, à propos du « copperhead » (tête cuivrée pour le serpent entier).",
+  s:"Synecdoche = un morceau pour le tout." },
+{ id:"m9q7", m:"m9", t:"mcq", q:"What happens to the community when Sula dies?",
+  o:["It becomes stronger and happier","It dissolves: without her to hate, “affection for others sank into flaccid disrepair”","Nothing changes","It moves to the valley"], a:1,
+  e:"La haine de Sula soudait la communauté (p. 117). Après sa mort : « The tension was gone and so was the reason for the effort they had made » (p. 153). Les mères n'ont plus « rien contre quoi se frotter ».",
+  s:"Sula était l'ennemie commune : sans elle, plus de lien." },
+{ id:"m9q8", m:"m9", t:"mcq", q:"What accompanied Sula's return to Medallion in 1937?",
+  o:["A storm","A plague of robins","A flood","A parade"], a:1,
+  e:"« Accompanied by a plague of robins, Sula came back to Medallion » (p. 89). Les rouges-gorges deviennent un signe funeste aux yeux de la communauté.",
+  s:"Des rouges-gorges partout = mauvais présage." },
+{ id:"m9q9", m:"m9", t:"mcq", q:"“What you talkin' about did I love you girl I stayed alive for you.” Who says this?",
+  o:["Nel to her children","Eva to Hannah","Helene to Nel","Sula to Eva"], a:1,
+  e:"Eva à sa fille Hannah (p. 67-69) : elle rejette la maternité sentimentale et bourgeoise. Sa « motherlove » est à double tranchant : se sacrifier pour nourrir ses enfants l'éloigne d'eux.",
+  s:"Eva : « T'aimer ? Je suis restée en vie pour toi ! »" },
+{ id:"m9q10", m:"m9", t:"mcq", q:"Why is the name “Eva” significant (onomastics)?",
+  o:["It means “peace”","It evokes Eve, the archetypal mother of humanity","It refers to a jazz singer","It is Morrison's mother's name"], a:1,
+  e:"Eva évoque Ève, mère de l'humanité. Mais le roman questionne cette mère archétypale : elle a peut-être sacrifié sa jambe pour l'assurance, et elle brûle son fils Plum.",
+  s:"Eva = Ève = la Mère avec un grand M… mais compliquée." },
+{ id:"m9q11", m:"m9", t:"mcq", q:"“Like any artist with no art form, she became dangerous.” What does this suggest about Sula's freedom?",
+  o:["She is a successful painter","Her radical freedom, without form or discipline, becomes chaos","She should have studied art","Freedom is always good"], a:1,
+  e:"Sula vit une « experimental life », sans obligation de plaire. Proche d'une liberté artistique, mais sans forme : liberté sans forme = chaos. À l'inverse, Nel accepte un rôle social restrictif qui finit dans le vide.",
+  s:"Sula = artiste sans art → sa liberté devient dangereuse." },
+{ id:"m9q12", m:"m9", t:"mcq", q:"What happens in the 1941 chapter?",
+  o:["Sula's wedding","National Suicide Day parade and the tunnel disaster: many die","Shadrack leaves Medallion","Nel visits Eva"], a:1,
+  e:"Après la mort de Sula, la parade de Shadrack attire toute la communauté jusqu'au tunnel en construction, qui s'effondre. C'est la dislocation ultime : rejeter Shadrack et Sula, c'est rejeter l'idée même de communauté.",
+  s:"1941 : parade + tunnel qui s'effondre = la communauté meurt." },
+{ id:"m9q13", m:"m9", t:"mcq", q:"What is the conclusion of the course on Sula and Nel?",
+  o:["Nel is good, Sula is bad","Sula is good, Nel is bad","Sula needs Nel: the individual needs the community — a balance between independence and belonging","They never were friends"], a:2,
+  e:"Le roman refuse de hiérarchiser moralement. « Sula needs Nel; individual needs community. » Il faut un équilibre entre indépendance et appartenance.",
+  s:"Ni l'une ni l'autre n'a raison : il faut les deux." },
+{ id:"m9q14", m:"m9", t:"fill", q:"Sula asks Nel (p. 146): “About who was good. How you know it was ____?”", a:["you"],
+  e:"« How you know it was you? » : Sula renverse le jugement moral de Nel. Peut-être est-ce Sula qui était la bonne ? Le roman questionne qui a le droit de juger.",
+  s:"« Comment tu sais que c'était toi, la gentille ? »" },
+{ id:"m9q15", m:"m9", t:"mcq", q:"What is the difference between “constraint” and “restraint” according to the course?",
+  o:["They mean exactly the same","Constraint (con-stringere) = to bind together by force; restraint (re-stringere) = to deprive of liberty, like imprisonment","Constraint is physical, restraint is legal","Restraint is positive, constraint is negative"], a:1,
+  e:"Constraint : lier ensemble par la force. Restraint : priver de liberté, comme un emprisonnement.",
+  s:"Con = ensemble (lien). Re = retenir (prison)." },
+{ id:"m9e1", m:"m9", t:"essay", q:"“She never competed; she simply helped others define themselves.” Discuss the role of Sula in the community of the Bottom.",
+  k:[{p:"The birthmark seen differently by each viewer",w:["birthmark","rose","snake","copperhead","tadpole","ashes"]},{p:"Hatred of Sula strengthens the community",w:["hatred","strengthen","unite","together"]},{p:"Community dissolves after her death",w:["death","dissolv","disrepair","1941"]},{p:"Pariah / outsider / misfit",w:["pariah","outsider","misfit","evil"]},{p:"Individual vs community",w:["individual","community","freedom"]}],
+  model:"In the Bottom, Sula functions as the strangeness against which others define themselves. Her birthmark is the best example: it is a “stemmed rose” for the narrator, a “copperhead” for Jude, “Hannah's ashes” for the community and a “tadpole” for Shadrack. The same mark reflects each viewer's preconceptions, and naming it allows them to control a frightening unknown. After her return in 1937, “accompanied by a plague of robins”, the community labels her evil, and this hatred paradoxically strengthens it: mothers become more loving, wives more attentive. Yet when Sula dies, “the tension was gone”, and “affection for others sank into flaccid disrepair” (p. 153). The disaster of 1941 completes this dislocation. Morrison thus suggests that rejecting the misfit means rejecting the very idea of community: the individual and the group need each other." },
+{ id:"m9e2", m:"m9", t:"essay", q:"Is Sula's freedom good or bad? Discuss by comparing Sula's and Nel's choices.",
+  k:[{p:"Sula's radical freedom / experimental life",w:["experimental","free","freedom","please"]},{p:"Artist with no art form → dangerous",w:["artist","art form","dangerous","chaos"]},{p:"Nel accepts restrictive social role → emptiness",w:["nel","marri","jude","empt","role"]},{p:"“How you know it was you?” / who was good",w:["who was good","how you know"]},{p:"The novel refuses moral hierarchy / balance",w:["judg","balance","hierarch","both"]}],
+  model:"Sula refuses to answer simply whether freedom is good or bad. Sula embodies radical freedom: she lives an “experimental life”, “feeling no obligation to please anybody unless their pleasure pleased her” (118). This near-artistic self-expression, however, lacks discipline: “like any artist with no art form, she became dangerous” (121). Freedom without form turns into chaos, and she hurts those closest to her, including Nel. Conversely, Nel accepts the restrictive role of wife and mother; but after Jude leaves, this choice ends in emptiness, as the final cry of the novel suggests. When the dying Sula asks “About who was good. How you know it was you?”, Morrison undermines any moral hierarchy between the two women. The novel thus suggests that Sula needs Nel, and that a balance between independence and belonging is necessary." },
+
+/* ================= M10 — CLOSE READINGS ================= */
+{ id:"m10q1", m:"m10", t:"mcq", q:"In the Chicken Little passage, what is the double meaning of “bubbly laughter”?",
+  o:["Happy and sad","The ebullient laughter of a child AND the bubbles of drowning","Loud and quiet","Real and imagined"], a:1,
+  e:"Double sens (double-entendre) : « bubbly » décrit le rire pétillant de l'enfant mais suggère aussi les bulles d'eau de sa noyade.",
+  s:"Bubbly = joyeux… et les bulles de quelqu'un qui se noie." },
+{ id:"m10q2", m:"m10", t:"mcq", q:"“The water darkened and closed quickly over the place where Chicken Little sank.” How is the water presented?",
+  o:["As a playground","As a coffin","As a mirror","As a road"], a:1,
+  e:"La répétition de « closed » présente l'eau comme un cercueil qu'on referme. « Sank » réapparaît à l'enterrement : « they sank Chicken Little in between his grandfather and his aunt » (p. 66).",
+  s:"L'eau se ferme comme un cercueil." },
+{ id:"m10q3", m:"m10", t:"mcq", q:"“The water was so peaceful now.” Why is “peaceful” significant?",
+  o:["It describes the weather","It echoes Sula's last name (Peace): a kind of baptism by tragedy","It shows Sula is calm","It refers to the end of the war"], a:1,
+  e:"Sula Peace : en reliant son nom à la « peace of the river », Morrison lie son identité au lieu de la tragédie — comme un second baptême, d'autant plus approprié qu'il implique l'eau. « Peaceful » évoque aussi le « rest in peace ».",
+  s:"Peace = son nom de famille. La rivière la « baptise »." },
+{ id:"m10q4", m:"m10", t:"mcq", q:"What is “something newly missing” (repeated twice)?",
+  o:["Chicken Little's shoe","Both Chicken Little's life and body AND the girls' lost innocence","Shadrack","The bridge"], a:1,
+  e:"Littéralement, la vie et le corps de l'enfant ; métaphoriquement, l'innocence de Sula et Nel, perdue à jamais. Passage de « something » à « the something » : nominalisation.",
+  s:"Ce qui manque : l'enfant… et leur innocence." },
+{ id:"m10q5", m:"m10", t:"mcq", q:"“There was no path.” What does this suggest symbolically?",
+  o:["Shadrack's house is well hidden","Sula enters uncharted territory: the world of experience, guilt and loss of innocence","The girls are lost in the woods","Nobody likes Shadrack"], a:1,
+  e:"Sula entre sans guide dans un monde nouveau. « Crossed the river », le pont, « knock at the door » : notions de seuil et de rite de passage vers l'âge adulte.",
+  s:"Pas de chemin = elle entre seule dans le monde des adultes." },
+{ id:"m10q6", m:"m10", t:"mcq", q:"What is Nel's only verbal reaction after Chicken Little drowns?",
+  o:["“He's dead!”","“Somebody saw.”","“Help!”","“It was you.”"], a:1,
+  e:"« Somebody saw » : deux mots qui expriment leur culpabilité partagée et la peur des conséquences, pas le chagrin pour l'enfant. Le silence de Sula (« cupped her face ») amplifie l'horreur.",
+  s:"Nel pense d'abord : « Quelqu'un a vu »." },
+{ id:"m10q7", m:"m10", t:"tf", q:"Morrison describes Chicken Little's death in a dramatic, detailed and explicit way.", a:false,
+  e:"Faux : la mort est traitée de façon sobre, presque muette (« the quiet language of death »). Le contraste entre la simplicité du langage et l'horreur de la situation crée un malaise.",
+  s:"Non, c'est très discret, presque silencieux — et c'est ça qui choque." },
+{ id:"m10q8", m:"m10", t:"mcq", q:"In the Shadrack extract, which moments coexist?",
+  o:["Only 1941","Shadrack's war experience (1919), Sula's childhood visit (1922) and the robins of her return (1937)","Only 1922","Nel's wedding and Sula's death"], a:1,
+  e:"L'extrait rassemble, par la mémoire de Shadrack, la guerre et ses séquelles, la visite de Sula après la mort de Chicken Little (1922) et l'épisode des rouges-gorges (1937).",
+  s:"Plusieurs époques mélangées dans la tête de Shadrack." },
+{ id:"m10q9", m:"m10", t:"mcq", q:"Why does Shadrack say “always” to Sula?",
+  o:["To threaten her","To reassure her of permanency at a moment of tremendous change","To ask her to come back","Because he is confused"], a:1,
+  e:"Il veut la rassurer contre le changement (« the falling away of skin… the exposure of bone ») : « always » promet la permanence. Mais Sula ne comprend pas forcément ce sens : le mot reste ambigu.",
+  s:"« Always » = ne t'inquiète pas, rien ne change." },
+{ id:"m10q10", m:"m10", t:"mcq", q:"Why does Shadrack see “the skull beneath” Sula's face?",
+  o:["She is a ghost","His consciousness is marked by wartime encounters with death: he sees mortality beneath life","She is very thin","It is a dream"], a:1,
+  e:"Sa vision est cohérente avec son traumatisme de guerre. La juxtaposition du têtard (vie, poisson qu'il aime) et du crâne réunit vie et mort.",
+  s:"La guerre lui fait voir la mort partout." },
+{ id:"m10q11", m:"m10", t:"mcq", q:"What is the significance of the belt being “unfrayed, unsullied” yet with a “permanent bend”?",
+  o:["It is brand new","It has not been soiled by time, yet it bears the trace of years on a nail: continuity and time","It belongs to Nel","It was bought recently"], a:1,
+  e:"Intact mais marqué par le temps : la ceinture garde la mémoire du passage des années et aide Shadrack à maintenir une continuité.",
+  s:"Propre mais pliée : le temps a passé." },
+{ id:"m10q12", m:"m10", t:"mcq", q:"What is the effect of the final enumeration “His visitor, his company, his guest, his social life, his woman, his daughter, his friend — they all hung there on a nail”?",
+  o:["It shows he has many friends","It expands one brief encounter into a whole range of relationships, exposing his solitude; contrast between emotional abundance and material poverty","It lists his family members","It is ironic about Sula"], a:1,
+  e:"L'accumulation révèle l'immensité de sa solitude ; la chute « on a nail » compresse toutes ces relations imaginées dans un seul objet inanimé : effet poignant.",
+  s:"Une ceinture remplace toute une vie sociale : il est terriblement seul." },
+{ id:"m10q13", m:"m10", t:"mcq", q:"What is the effect of “harder and harder” (x2) in the Shadrack extract?",
+  o:["It shows he is getting stronger","It emphasizes the progressive loss of his ability to summon military order","It describes the weather","It shows his anger"], a:1,
+  e:"Le comparatif répété souligne la perte progressive de l'ordre mental militaire (sergeants, orderlies, platoon). La syntaxe accumulative donne du poids à ce déclin.",
+  s:"De plus en plus dur → il perd le contrôle." },
+{ id:"m10e1", m:"m10", t:"essay", ctx:"“When he slipped from her hands and sailed away out over the water they could still hear his bubbly laughter. The water darkened and closed quickly over the place where Chicken Little sank. […] The water was so peaceful now. There was nothing but the baking sun and something newly missing.”",
+  q:"Build ONE argument (as in Exam 1) on this extract: show how Morrison uses a “quiet language of death”.",
+  k:[{p:"Topic sentence announcing the argument",w:["morrison","death","quiet","muted","understated"]},{p:"“bubbly” double meaning",w:["bubbly","bubble"]},{p:"“closed” / water as coffin",w:["closed","coffin"]},{p:"“peaceful” / rest in peace",w:["peaceful","peace"]},{p:"“sank” / no explicit statement of death",w:["sank","explicit","never says"]},{p:"Effect: contrast simplicity vs horror",w:["contrast","horror","unsettling","silence"]}],
+  model:"Toni Morrison's treatment of Chicken Little's death is striking in its understated, almost muted quality. Rather than a dramatic account, the narrative lets the child fade into the water, blurring the line between life and death: the sentence moves seamlessly from “he slipped” to “they could still hear his bubbly laughter”. The adjective “bubbly” is a double-entendre, describing both the ebullient laughter of a child and the bubbles of his drowning. Death is never explicitly stated; instead, the water “darkened and closed”, as if it were a coffin, and the verb “sank” will return at his burial. Finally, the water becomes “peaceful”, an adjective that evokes the “rest in peace” of funerals. The simplicity of this language contrasts with the horror of the situation and creates an unsettling effect: words seem unable to register the full weight of the tragedy." },
+{ id:"m10e2", m:"m10", t:"essay", ctx:"“His visitor, his company, his guest, his social life, his woman, his daughter, his friend — they all hung there on a nail near his bed.”",
+  q:"Analyze this sentence from the 1941 chapter: what does it reveal about Shadrack?",
+  k:[{p:"Enumeration / accumulation",w:["enumerat","accumulat","list"]},{p:"Brief encounter expanded into relationships",w:["visit","encounter","relationship"]},{p:"Solitude / loneliness / isolation",w:["solitude","lonel","isolat","alone"]},{p:"“on a nail”: single inanimate object (belt)",w:["nail","belt","object","inanimate"]},{p:"Contrast emotional abundance vs material poverty",w:["contrast","abundance","poverty","poignant"]}],
+  model:"This sentence closes the passage with a striking enumeration. The sequence “visitor”, “company”, “guest”, “social life”, “woman”, “daughter” and “friend” strangely expands a single, brief childhood visit into a whole range of human relationships, as if Sula's few moments in his cabin had to fill every role in Shadrack's life. The accumulation, made more insistent by the anaphora of the possessive “his”, exposes the immensity of his solitude. The closing clause, “they all hung there on a nail near his bed”, compresses all these imagined connections into one inanimate object, the purple-and-white belt left behind by Sula. The effect is poignant: the contrast between emotional abundance and material poverty reveals a man whose only social life is a memento, and prepares his growing realization, after Sula's death, that his rituals “were never going to do any good”." },
+
+/* ================= M11 — UNSPEAKABLE THINGS UNSPOKEN ================= */
+{ id:"m11q1", m:"m11", t:"mcq", q:"What was Morrison's original first sentence for Sula?",
+  o:["“In that place, where they tore the nightshade…”","“Except for World War II nothing ever interfered with National Suicide Day.”","“Quiet as it's kept…”","“124 was spiteful.”"], a:1,
+  e:"Elle a reconnu que c'était un faux début : « in medias res with a vengeance, because there was no res to be in the middle of ». Elle a donc ajouté le préambule-lobby.",
+  s:"Le vrai premier jet commençait par le National Suicide Day." },
+{ id:"m11q2", m:"m11", t:"mcq", q:"Which novel begins with “124 was spiteful”?",
+  o:["Sula","The Bluest Eye","Beloved","Home"], a:2,
+  e:"Beloved (1987). « Quiet as it's kept » ouvre The Bluest Eye.",
+  s:"124 = le numéro de la maison de Beloved." },
+{ id:"m11q3", m:"m11", t:"mcq", q:"What title did Morrison first plan for her lecture?",
+  o:["“The Racial House”","“Canon Fodder”","“Playing in the Dark”","“Invisible Things”"], a:1,
+  e:"« Canon Fodder » : jeu de mots entre canon (le corpus littéraire) et cannon (le canon de guerre, « cannon fodder » = chair à canon).",
+  s:"Canon / cannon : jeu de mots." },
+{ id:"m11q4", m:"m11", t:"fill", q:"Complete: “Canon building is ____ building. Canon defense is national defense.”", a:["empire"],
+  e:"Construire un canon littéraire, c'est construire un empire : le canon exprime un pouvoir politique et culturel.",
+  s:"Empire." },
+{ id:"m11q5", m:"m11", t:"mcq", q:"“Invisible things are not necessarily ‘not-there’.” What question does Morrison find most interesting?",
+  o:["“Why am I, an Afro-American, absent from it?”","“What intellectual feats had to be performed […] to erase me from a society seething with my presence?”","“Who is the best American writer?”","“Should there be a canon?”"], a:1,
+  e:"Ce n'est pas « pourquoi suis-je absente ? » mais « comment a-t-on réussi à m'effacer d'une société pleine de ma présence, et quel effet cela a-t-il sur l'œuvre ? »",
+  s:"Pas « pourquoi » je suis absente, mais « comment » on m'a effacée." },
+{ id:"m11q6", m:"m11", t:"mcq", q:"From whose point of view is the preamble of Sula told, according to Morrison?",
+  o:["Sula's","Nel's","A stranger, the “valley man”","Shadrack's"], a:2,
+  e:"Le point de vue n'est pas de l'intérieur (« this is a door, after all ») mais celui d'un étranger, le « valley man », qui fait entrer le lecteur extérieur dans le cercle.",
+  s:"Un étranger de la vallée qui découvre le quartier." },
+{ id:"m11q7", m:"m11", t:"tf", q:"Morrison says that all her novels have a welcoming “entrance” like Sula.", a:false,
+  e:"Faux : « only Sula has this “entrance.” The others refuse the “presentation” ». Elle aurait préféré « the demolition of the lobby altogether ».",
+  s:"Non, seul Sula a ce hall d'entrée." },
+{ id:"m11q8", m:"m11", t:"fill", q:"“The violence lurks in having something torn by its ____ — it will not, cannot grow again.”", a:["roots","root"],
+  e:"Allusion à l'ouverture de Sula : on arrache la morelle et les mûres « from their roots » pour le golf. La destruction est irréversible.",
+  s:"Roots = racines." },
+
+/* ================= M12 — RANKINE ================= */
+{ id:"m12q1", m:"m12", t:"mcq", q:"What is the full title of Claudia Rankine's 2014 book?",
+  o:["Citizen: An American Lyric","Don't Let Me Be Lonely","The Fire Next Time","Native Son"], a:0,
+  e:"Citizen: An American Lyric (2014). Rankine est née en 1963.",
+  s:"Citizen (2014)." },
+{ id:"m12q2", m:"m12", t:"mcq", q:"How did Rankine gather the material for Citizen?",
+  o:["From newspapers only","She asked friends and colleagues to tell her moments when someone suddenly reduced them to their race, then rewrote them","From slave narratives","From her own childhood diary only"], a:1,
+  e:"« I asked people… to just tell me moments where they were going along in their day. And, suddenly, somebody said or did something that reduced them to their race. »",
+  s:"Elle a collecté des anecdotes de racisme ordinaire." },
+{ id:"m12q3", m:"m12", t:"mcq", q:"Which form does Rankine use in Citizen?",
+  o:["Sonnets","A hybrid form: prose poems, fragmented flash vignettes","A traditional novel","A play in five acts"], a:1,
+  e:"Forme hybride : prose poems, fragments, « flash vignettes on ordinary racism », complétés par des images et des vidéos (« Situations » avec John Lucas).",
+  s:"Petits poèmes en prose, comme des flashs." },
+{ id:"m12q4", m:"m12", t:"mcq", q:"Which pronoun dominates Rankine's vignettes, and what is its effect?",
+  o:["“I”: autobiography","“You”: it places the reader inside the experience of everyday racism","“They”: distance","“We”: collective celebration"], a:1,
+  e:"Le « you » implique directement le lecteur : il vit la micro-agression de l'intérieur, quelle que soit son identité.",
+  s:"« You » : c'est toi qui vis la scène." },
+{ id:"m12q5", m:"m12", t:"fill", q:"With which artist did Rankine create the video “Situations”? (John …)", a:["lucas"],
+  e:"John Lucas.",
+  s:"Lucas." },
+{ id:"m12e1", m:"m12", t:"essay", q:"Why can Claudia Rankine's Citizen be called “the common thread of our semester”? Write a paragraph connecting it to at least one other work of the corpus.",
+  k:[{p:"Ordinary racism / microaggressions",w:["ordinary","microaggress","everyday"]},{p:"Form: prose poems / hybrid / fragments",w:["prose poem","hybrid","fragment","vignette"]},{p:"Second person “you”",w:["\"you\"","“you”","second person","you"]},{p:"Link to another work (Morrison, Baldwin, Ellison…)",w:["morrison","baldwin","ellison","sula","recitatif","invisib"]},{p:"Giving voice to the unheard",w:["voice","unheard","silence"]}],
+  model:"Claudia Rankine's Citizen: An American Lyric (2014) runs like a thread through the semester because it brings the questions raised by the corpus into the present. Built from stories of moments when someone was suddenly “reduced to their race”, its hybrid prose poems and fragmented “flash vignettes” focus on ordinary racism rather than spectacular violence. By using the second person “you”, Rankine forces the reader to inhabit these microaggressions. This echoes Ellison's Invisible Man, who is unseen “simply because people refuse to see” him, and Morrison's “Recitatif”, which makes readers aware of their own racial assumptions. Like Baldwin's letter, Citizen shows that, more than a century after Emancipation, freedom remains incomplete. Rankine thus continues the literary activism of the course: giving voice to experiences that usually remain unspoken." },
+
+/* ================= M13 — MÉTHODO ================= */
+{ id:"m13q1", m:"m13", t:"mcq", q:"“I have a dream that one day… I have a dream that one day…” is an example of…",
+  o:["Epiphora","Anaphora","Oxymoron","Synecdoche"], a:1,
+  e:"Anaphore : répétition au DÉBUT de propositions successives → rythme, emphase, force émotionnelle.",
+  s:"Répétition au début = anaphore." },
+{ id:"m13q2", m:"m13", t:"mcq", q:"Repetition of a word at the END of successive lines or sentences is called…",
+  o:["Anaphora","Epiphora","Antithesis","Ellipsis"], a:1,
+  e:"Épiphore (le contraire de l'anaphore). Exemple dans Sula, 1941 : « Not go. Not go ».",
+  s:"Répétition à la fin = épiphore." },
+{ id:"m13q3", m:"m13", t:"mcq", q:"“It was the best of times, it was the worst of times” (Dickens) is an example of…",
+  o:["Antithesis","Oxymoron","Synecdoche","Prolepsis"], a:0,
+  e:"Antithèse : idées opposées dans des structures parallèles, pour souligner un conflit.",
+  s:"Best/worst dans la même structure = antithèse." },
+{ id:"m13q4", m:"m13", t:"mcq", q:"What is the difference between an oxymoron and a paradox?",
+  o:["None","An oxymoron is a compressed combination of two contradictory words; a paradox is a statement that seems self-contradictory but contains a deeper truth","A paradox is shorter","An oxymoron is always ironic"], a:1,
+  e:"Oxymore : 2 mots (« deafening silence »). Paradoxe : une phrase/idée (« In order to lead, you must follow »).",
+  s:"Oxymore = 2 mots. Paradoxe = une idée entière." },
+{ id:"m13q5", m:"m13", t:"mcq", q:"What is the plural of “analepsis”?",
+  o:["Analepsises","Analepses","Analepsi","Analepsis"], a:1,
+  e:"Singulier -is → pluriel -es : analepsis/analepses, prolepsis/prolepses, ellipsis/ellipses.",
+  s:"-is devient -es." },
+{ id:"m13q6", m:"m13", t:"mcq", q:"What does Exam 1 (mid-semester) require?",
+  o:["A full commentary of any text","A short textual analysis of a Sula excerpt, building one or two coherent arguments","A multiple-choice test","An oral presentation"], a:1,
+  e:"Examen 1 : courte analyse d'un extrait de Sula avec 1 ou 2 arguments cohérents. Examen 2 (fin de semestre) : analyse complète d'un extrait du corpus.",
+  s:"Exam 1 = 1-2 arguments sur Sula. Exam 2 = analyse complète." },
+{ id:"m13q7", m:"m13", t:"mcq", q:"What is the best structure for an argument in a textual analysis?",
+  o:["Summarize the plot, then give your opinion","Topic sentence → short quotations with line numbers → close analysis of words → interpretation","List all figures of speech","Write about the author's biography"], a:1,
+  e:"Une phrase d'annonce, puis des citations courtes (avec n° de ligne), analysées de près (sens, connotations, sons, syntaxe), puis l'interprétation (effet, sens global).",
+  s:"Annonce → citation → analyse → interprétation." },
+{ id:"m13q8", m:"m13", t:"mcq", q:"What is “onomastics”?",
+  o:["The study of sounds","The study of the meaning of proper names","The study of time in narratives","The study of book covers"], a:1,
+  e:"Onomastique : sens des noms propres. Ex. : Sula Peace, Eva (Ève), Nel Wright (right), Chicken Little (contes pour enfants).",
+  s:"Onomastique = ce que les noms veulent dire." },
+{ id:"m13q9", m:"m13", t:"tf", q:"In a literary analysis, you should paraphrase the plot as much as possible instead of quoting the text.", a:false,
+  e:"Faux : on attend une analyse justifiée par des citations courtes et des outils d'analyse littéraire, pas un résumé.",
+  s:"Non : citer et analyser, pas raconter." },
+{ id:"m13q10", m:"m13", t:"mcq", q:"“Chicken Little” recalls the nursery tale. Which device is at work in the dialogue “Lemme go… Lemme go”, “Yeah… Naw… Yeah”?",
+  o:["Repetition and rhythm, like a nursery rhyme or a song","Stream of consciousness","Prolepsis","Synecdoche"], a:0,
+  e:"Les répétitions, symétries et réponses courtes donnent au dialogue le rythme d'une comptine — ce qui rend le basculement vers la mort encore plus brutal.",
+  s:"Ça sonne comme une chanson d'enfants." },
+{ id:"m13q11", m:"m13", t:"mcq", q:"“Lemme go” and “before you break your neck” can be read as…",
+  o:["Simple jokes","Double-entendres that announce Chicken Little's death (how do you kill a chicken? You break its neck)","Errors in English","References to Shadrack"], a:1,
+  e:"Temporalité paradoxale : « I ain't never coming down » annonce aussi la mort. « Lemme go » prend un sens tragique quand il glisse des mains de Sula.",
+  s:"Les mots du jeu annoncent la mort." },
+{ id:"m13e1", m:"m13", t:"essay", q:"Write an introduction for a commentary on the Chicken Little passage (1922): present the text, situate it, give a leading question and announce a three-part plan.",
+  k:[{p:"Presentation: Morrison, Sula, 1973",w:["morrison","sula","1973"]},{p:"Situation: 1922 chapter, Nel and Sula as children",w:["1922","nel","children","childhood"]},{p:"Brief summary of the passage",w:["swing","drown","river","water"]},{p:"Leading question (How does…?)",w:["how","to what extent"]},{p:"Plan announced in 3 parts",w:["first","then","finally","second","third"]}],
+  model:"Published in 1973, Sula is Toni Morrison's second novel and follows the friendship of Nel Wright and Sula Peace in the Bottom, a Black neighborhood of Medallion, Ohio. The passage under study belongs to the 1922 chapter, when the two girls, aged twelve, have just become inseparable. Playing by the river with a little boy nicknamed Chicken Little, Sula swings him around until he slips from her hands and drowns, while a figure appears on the opposite shore. How does Morrison turn a scene of childhood play into an unsettling encounter with death and the loss of innocence? We will first study the representation of children at play, then analyze how the passage moves from innocence to experience, before focusing on the quiet and elusive language of death." },
+
+/* ================= M2+ — RECITATIF (texte complet) ================= */
+{ id:"m2q11", m:"m2", t:"mcq", q:"How many times do Twyla and Roberta meet in the story (including St. Bonny's)?",
+  o:["Two","Three","Five","Seven"], a:2,
+  e:"Cinq rencontres : 1) St. Bonny's (8 ans) ; 2) le Howard Johnson's où Twyla est serveuse ; 3) le Food Emporium de Newburgh ; 4) les manifestations contre le busing ; 5) le diner à Noël. Chaque rencontre est un « récitatif », séparé des autres par de grandes ellipses.",
+  s:"5 scènes : foyer → Howard Johnson's → supermarché → manif → diner de Noël." },
+{ id:"m2q12", m:"m2", t:"mcq", q:"How old are Twyla and Roberta at St. Bonny's, and how long do they stay together?",
+  o:["Eight years old, four months","Twelve years old, one year","Six years old, two weeks","Fifteen, a summer"], a:0,
+  e:"« We were eight years old and got F's all the time » ; « for the whole four months we were there ». À la fin : « Eight. » « And lonely. » « Scared, too. »",
+  s:"8 ans, 4 mois." },
+{ id:"m2q13", m:"m2", t:"mcq", q:"Why are Twyla and Roberta rejected by the other children at St. Bonny's?",
+  o:["Because they are rich","Because they are not “real orphans with beautiful dead parents in the sky”: they were “dumped”","Because they fight all the time","Because they are older"], a:1,
+  e:"Leurs mères sont vivantes : l'une danse, l'autre est malade. « We were dumped. » Elles sont des marginales parmi les marginaux.",
+  s:"Elles ne sont pas orphelines : leurs mères les ont « déposées »." },
+{ id:"m2q14", m:"m2", t:"mcq", q:"What happens when the two mothers meet on visiting Sunday?",
+  o:["They become friends","Roberta's mother, with a huge cross and Bible, refuses to shake Mary's hand; Mary calls her “That bitch!”","They never come","They argue about religion"], a:1,
+  e:"La mère de Roberta (grande croix, grande Bible) regarde Mary de haut et part sans lui serrer la main. Mary, en pantalon vert moulant, n'a rien apporté à manger. Les signes de classe et de religion remplacent les codes raciaux.",
+  s:"La mère de Roberta refuse la main de Mary : mépris." },
+{ id:"m2q15", m:"m2", t:"fill", q:"Twyla says: “The wrong food is always with the wrong ____.”", a:["people"],
+  e:"Mary n'apporte rien, la mère de Roberta apporte poulet, sandwiches et biscuits, mais Roberta n'y touche pas. Twyla dit qu'elle est devenue serveuse « to match up the right people with the right food ».",
+  s:"People. La mauvaise nourriture va toujours aux mauvaises personnes." },
+{ id:"m2q16", m:"m2", t:"mcq", q:"What happens at the Howard Johnson's encounter?",
+  o:["Roberta hugs Twyla warmly","Roberta, with two hairy guys on their way to see Jimi Hendrix, snubs Twyla, the waitress","Twyla refuses to serve Roberta","They talk about Maggie"], a:1,
+  e:"Roberta, cheveux énormes, maquillée, part pour la Côte voir Hendrix. Twyla ne connaît pas Hendrix (« What's she doing now? »). Roberta la congédie. Plus tard, elle explique : « you know how it was in those days: black-white ».",
+  s:"Roberta snobe Twyla, qui ne connaît même pas Jimi Hendrix." },
+{ id:"m2q17", m:"m2", t:"mcq", q:"Where do Twyla and Roberta live as adults, and what are their social situations?",
+  o:["Both in Harlem, both poor","Newburgh: Twyla is married to James Benson, a fireman; Roberta lives in rich Annandale, married to Kenneth Norton, an IBM-type executive","Chicago: both are teachers","Twyla in Paris, Roberta in New York"], a:1,
+  e:"Twyla : Mrs. Benson, mari pompier, un fils (Joseph). Roberta : Mrs. Kenneth Norton, Annandale (« doctors and IBM executives »), chauffeur, domestiques, 4 beaux-enfants. La classe sociale s'inverse… sans indiquer la race.",
+  s:"Twyla : classe moyenne. Roberta : riche." },
+{ id:"m2q18", m:"m2", t:"mcq", q:"How does Roberta's version of the Maggie episode differ from Twyla's?",
+  o:["Roberta says Maggie never existed","Twyla remembers Maggie “fell”; Roberta says the gar girls knocked her down — then claims Maggie was black and that they both kicked her","Roberta says Maggie was their teacher","Both remember exactly the same thing"], a:1,
+  e:"Au Food Emporium : « Maggie didn't fall… They knocked her down. » Pendant la manif : « You kicked a black lady who couldn't even scream. » Au diner, Roberta reconnaît : elles n'ont pas frappé, mais « I wanted to… wanting to is doing it ».",
+  s:"La mémoire change : tombée ? poussée ? frappée ? noire ou pas ?" },
+{ id:"m2q19", m:"m2", t:"mcq", q:"What political issue sets Twyla and Roberta against each other in the fourth encounter?",
+  o:["The Vietnam War","School busing to integrate schools","Women's right to vote","Unemployment"], a:1,
+  e:"Le « busing » : envoyer des enfants dans d'autres écoles pour la déségrégation. Le journal parle de « racial strife ». Les deux camps manifestent face à face.",
+  s:"Le transport des élèves en bus pour mélanger les écoles." },
+{ id:"m2q20", m:"m2", t:"mcq", q:"Which signs do Roberta and Twyla carry at the protest?",
+  o:["“Black Power” / “White Power”","Roberta: “MOTHERS HAVE RIGHTS TOO!” — Twyla: “AND SO DO CHILDREN****”, then “HOW WOULD YOU KNOW?” and “IS YOUR MOTHER WELL?”","“Stop the war” / “Peace now”","They carry no signs"], a:1,
+  e:"Les pancartes de Twyla ne font sens qu'en réponse à celle de Roberta (« my sign didn't make sense without Roberta's »). « IS YOUR MOTHER WELL? » est une attaque personnelle : Roberta ne revient plus.",
+  s:"Les pancartes se répondent, comme un dialogue entre elles deux." },
+{ id:"m2q21", m:"m2", t:"tf", q:"The story ends with a clear answer about Maggie's race and what happened to her.", a:false,
+  e:"Faux. Dernière phrase : « What the hell happened to Maggie? » La question reste ouverte : la race de Maggie, comme celle de Twyla et Roberta, n'est jamais fixée.",
+  s:"Non : ça finit par une question sans réponse." },
+{ id:"m2q22", m:"m2", t:"mcq", q:"“Maggie was my dancing mother.” What does Twyla realize?",
+  o:["That Maggie was really her mother","That she projected onto Maggie her own abandoned self and her unavailable mother: someone who couldn't hear or tell her anything — and she wanted to hurt her","That Maggie was a dancer","That Maggie adopted her"], a:1,
+  e:"« Nobody who would hear you if you cried in the night. » Twyla avoue qu'elle n'a pas frappé Maggie « but I sure did want to ». Maggie devient le miroir des deux filles abandonnées (la mère de Roberta a aussi grandi en institution).",
+  s:"Maggie représente sa mère absente : Twyla lui en voulait." },
+{ id:"m2q23", m:"m2", t:"fill", q:"What did the girls call the big girls at St. Bonny's? (Roberta's misheard word for the evil stone faces…) “… girls”", a:["gar","gar girls"],
+  e:"« gar girls » : déformation de « gargoyles », les gargouilles vues en cours. Ce mot secret marque leur complicité d'enfance.",
+  s:"Gar girls = gargouilles mal entendues." },
+{ id:"m2e2", m:"m2", t:"essay", q:"How does memory function in “Recitatif”? Show how the Maggie episode is retold and transformed across the story.",
+  k:[{p:"Maggie's fall in the orchard (first version)",w:["fell","orchard","fall"]},{p:"Roberta's versions: knocked down / kicked / black",w:["knocked","kicked","black lady"]},{p:"Twyla's uncertainty about Maggie's race",w:["can't be sure","not sure","uncertain","race"]},{p:"“wanting to is doing it” / guilt",w:["wanting to","guilt","wanted to"]},{p:"Final open question",w:["what the hell happened","open","question"]}],
+  model:"In “Recitatif”, memory is unstable and shaped by the present. Twyla first recalls that Maggie, the mute kitchen woman with “legs like parentheses”, simply “fell down” in the orchard while the gar girls laughed. At the Food Emporium, Roberta corrects her: “Maggie didn't fall… They knocked her down.” During the busing conflict, the story changes again: Roberta accuses Twyla of having “kicked a black lady who couldn't even scream”. Twyla realizes she cannot be certain of Maggie's race, and admits that although she did not kick her, she “sure did want to”. In the final scene, Roberta confesses that “wanting to is doing it”. Each version of the episode thus reflects the women's social and racial tensions at the moment it is told. The story ends on an unanswered question, “What the hell happened to Maggie?”, which leaves the reader, like the two women, confronting the gaps of memory and the fabrications of race." },
+
+/* ================= M12+ — RANKINE (extraits étudiés) ================= */
+{ id:"m12q6", m:"m12", t:"mcq", q:"In the prose poem “When you are alone”, what does the girl sitting behind “you” at school ask?",
+  o:["To borrow a pencil","To lean to the right during exams so she can copy","To sit together at lunch","To help with homework"], a:1,
+  e:"À 12 ans, à Sts. Philip and James School, une camarade blanche lui demande de se pencher pour copier. Plus tard, elle lui dit qu'elle « smell[s] good and ha[s] features more like a white person » : le compliment est raciste.",
+  s:"Elle triche en copiant… puis lui fait un « compliment » raciste." },
+{ id:"m12q7", m:"m12", t:"mcq", q:"“You smell good and have features more like a white person.” What is the effect of this remark?",
+  o:["It is a sincere compliment","It is a microaggression: a “compliment” that assumes whiteness is the norm of beauty","It is a joke between friends","It shows the girl's love"], a:1,
+  e:"La narratrice suppose qu'elle se sent « better cheating from an almost white person ». Le compliment révèle un racisme ordinaire : il réduit la personne à sa race.",
+  s:"Un compliment qui insulte : « tu es presque blanche »." },
+{ id:"m12q8", m:"m12", t:"mcq", q:"In “You and your partner go to see the film The House We Live In”, what does the neighbor do?",
+  o:["He invites the friend in","He calls the police on the friend who is babysitting, seeing a “menacing black guy”","He lends them a car","He waves hello"], a:1,
+  e:"Le voisin voit un homme noir qui marche en téléphonant et appelle la police. Le pire : on suggère à l'ami de téléphoner dans le jardin la prochaine fois. Il répond : « he can speak on the phone wherever he wants ».",
+  s:"Le voisin voit un Noir = danger → police." },
+{ id:"m12q9", m:"m12", t:"mcq", q:"“You are late, you nappy-headed ho.” Which real event does Rankine connect this to?",
+  o:["Hurricane Katrina","Don Imus insulting the Rutgers women's basketball team","Trayvon Martin","The World Cup"], a:1,
+  e:"Une amie emploie l'insulte du présentateur radio Don Imus contre l'équipe féminine de basket de Rutgers (photo en rouge avec le « R »). « suddenly incoherence feels violent ».",
+  s:"Don Imus a insulté des basketteuses noires avec ces mots." },
+{ id:"m12q10", m:"m12", t:"mcq", q:"“I didn't know you were black!” — How does the speaker respond to the manager?",
+  o:["She leaves angrily","She notes “Aloud, you say”: he didn't mean to say it aloud — implying he still thought it","She laughs","She apologizes"], a:1,
+  e:"« I didn't mean to say that. » « Aloud, you say. » La réponse montre que le préjugé existe dans sa tête : il regrette seulement de l'avoir dit tout haut. « Your transaction goes swiftly after that. »",
+  s:"Il regrette de l'avoir dit, pas de l'avoir pensé." },
+{ id:"m12q11", m:"m12", t:"mcq", q:"Which refrain is repeated in the script “Stop-and-Frisk”?",
+  o:["“I can't breathe”","“And you are not the guy and still you fit the description because there is only one guy who is always the guy fitting the description.”","“We shall overcome”","“Hands up, don't shoot”"], a:1,
+  e:"Ce refrain dénonce le profilage racial : tout homme noir « correspond au signalement ». La répétition (« Each time it begins in the same way ») traduit la répétition des contrôles.",
+  s:"Tous les Noirs « correspondent à la description » de la police." },
+{ id:"m12q12", m:"m12", t:"mcq", q:"Who is commemorated in the “Situation” dated February 26, 2012?",
+  o:["Martin Luther King","Trayvon Martin","Emmett Till","Rodney King"], a:1,
+  e:"« In Memory of Trayvon Martin », adolescent noir tué en Floride le 26 février 2012. Le texte parle des « brothers » et de l'héritage : « passage, plantation, migration, of Jim Crow segregation… profiling ».",
+  s:"Trayvon Martin, tué en 2012." },
+{ id:"m12q13", m:"m12", t:"mcq", q:"“Black-Blanc-Beur” (October 10, 2006 / World Cup) is about…",
+  o:["A Black American singer","Zinedine Zidane's headbutt in the 2006 World Cup final, with quotations from Fanon, Baldwin, Ellison, Douglass, Blanchot","The French Revolution","A tennis match"], a:1,
+  e:"Rankine monte des images de Zidane et des citations : « Big Algerian shit, dirty terrorist » (lecture labiale des insultes), Fanon, Baldwin, Ellison (« the most insidious… form of segregation is that of the word »), Douglass (« I resolved to fight »).",
+  s:"Le coup de tête de Zidane en 2006 + des citations sur le racisme." },
+{ id:"m12q14", m:"m12", t:"mcq", q:"In “Making Room” (on the train), what does the speaker do?",
+  o:["She stands all the way to Union Station","She sits next to the black man that other passengers avoid, and imagines saying “we are traveling as a family”","She changes trains","She asks the man to move"], a:1,
+  e:"La place à côté de l'homme reste vide (les autres ont peur). « You let her have it » : la narratrice s'assoit par solidarité. Fin : « you'll tell them we are traveling as a family ».",
+  s:"Elle s'assoit à côté de l'homme que tout le monde évite." },
+{ id:"m12q15", m:"m12", t:"tf", q:"Rankine's “Situation” scripts were created with John Lucas, and “Making Room” was written for Public Fiction at the Hammer Museum.", a:true,
+  e:"Vrai : « Script for Public Fiction at Hammer Museum » (2014).",
+  s:"Oui." },
+{ id:"m12e2", m:"m12", t:"essay", ctx:"“And you are not the guy and still you fit the description because there is only one guy who is always the guy fitting the description.” (Stop-and-Frisk)",
+  q:"Analyze this refrain from “Stop-and-Frisk”: how does Rankine's writing convey the experience of racial profiling?",
+  k:[{p:"Repetition / refrain",w:["repeat","repetit","refrain"]},{p:"Second person “you” involves the reader",w:["you","second person"]},{p:"Racial profiling / police",w:["profil","police","officer"]},{p:"Paradox: not the guy yet fits the description",w:["paradox","not the guy","fit the description"]},{p:"Anonymity / dehumanization: “the guy”",w:["anonym","dehuman","interchange","the guy"]}],
+  model:"This refrain, repeated throughout “Stop-and-Frisk”, condenses the experience of racial profiling. Its structure is paradoxical: “you are not the guy and still you fit the description”. The innocence of the individual is acknowledged, yet it changes nothing, because in the eyes of the police “there is only one guy”: every black man becomes interchangeable, reduced to an anonymous “guy”. The repetition of the words “guy” and “description” within the sentence, and of the sentence itself throughout the text, mimics the endless recurrence of these stops: “each time it begins in the same way”. The second person “you” places the reader in the position of the person who is stopped, making the violence physical and personal. Rankine thus turns a police formula into a lyrical refrain that exposes how ordinary racism erases individual identity." },
+
+/* ================= M11+ — UNSPEAKABLE ================= */
+{ id:"m11q9", m:"m11", t:"mcq", q:"Which first sentence does Morrison analyze for The Bluest Eye?",
+  o:["“Quiet as it's kept, there were no marigolds in the fall of 1941.”","“124 was spiteful.”","“In that place…”","“My mother danced all night…”"], a:0,
+  e:"« Quiet as it's kept » : une expression orale, de commérage entre femmes noires, qui crée une intimité immédiate avec le lecteur et annonce un secret.",
+  s:"Quiet as it's kept = « entre nous, c'est un secret »." },
+{ id:"m11q10", m:"m11", t:"mcq", q:"Why did Morrison consider “Except for World War II nothing ever interfered with National Suicide Day” a false beginning?",
+  o:["It was too long","It was “in medias res with a vengeance”: there was no implied world (no “res”) in which to locate the sentence","It mentioned a real war","Her editor did not like suicide"], a:1,
+  e:"La phrase commençait au milieu de l'action sans monde dans lequel la situer. Elle écrit donc un seuil, une porte : le préambule sur le Bottom.",
+  s:"On était jeté au milieu de rien : il fallait d'abord montrer le lieu." },
+{ id:"m11q11", m:"m11", t:"mcq", q:"What does Morrison mean by “a void may be empty but not be a vacuum”?",
+  o:["Black presence in American literature is absent","The absence of African Americans in canonical texts is planned and meaningful — it shapes the works","Novels should have empty pages","Physics and literature are linked"], a:1,
+  e:"Certaines absences sont « so stressed, so ornate, so planned, they call attention to themselves ». L'effacement des Afro-Américains de la littérature américaine est un geste qui structure les œuvres.",
+  s:"Un vide voulu, ça veut dire quelque chose." }
+];
+
+</script>
+<script>
+/* ============ CONFIG ============ */
+const CLAUDE_URL = "https://claude.ai/artifact/7Y9xjEyyYa9KRnuAhmJ5cB"; // version avec correction par Claude
+const IN_CLAUDE = /claude\.ai|claudeusercontent/.test(location.hostname) || !!window.claude;
+const BUILD = "06/11/2026 22:32";
+
+/* ============ STATE ============ */
+const KEY = "llcer-quiz-v1";
+const DAY = 86400000;
+const INTERVALS = [0, 1, 2, 4, 8, 16].map(d => d * DAY);
+let S = load();
+function blank(){ return { q:{}, essays:{}, flash:{}, days:{}, streak:0, lastDay:null, xp:0, goal:15 }; }
+function load(){ try{ return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){ return blank(); } }
+let saveTimer=null;
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  clearTimeout(saveTimer); saveTimer=setTimeout(syncUp, 1500);
+}
+const today = () => new Date().toISOString().slice(0,10);
+function bumpDay(n=1){
+  const d=today();
+  if(S.lastDay!==d){
+    const y=new Date(Date.now()-DAY).toISOString().slice(0,10);
+    S.streak = (S.lastDay===y) ? S.streak+1 : 1;
+    S.lastDay=d;
+  }
+  S.days[d]=(S.days[d]||0)+n;
+}
+function record(id, ok){
+  const r = S.q[id] || { box:0, seen:0, ok:0, ko:0, due:0, last:null };
+  r.seen++; if(ok){ r.ok++; r.box=Math.min(5, r.box+1); S.xp+=10; } else { r.ko++; r.box=0; S.xp+=2; }
+  r.last = ok; r.due = Date.now() + INTERVALS[r.box];
+  S.q[id]=r; bumpDay(); save();
+}
+
+/* ============ CLAUDE (artifact capabilities, optional) ============ */
+let AI=null, DB=null, USER=null, dbDoc=null;
+(async()=>{
+  if(!window.claude || !window.claude.use) return;
+  try{ AI = await window.claude.use("sample"); }catch(e){ AI=null; }
+  try{
+    DB = await window.claude.use("db"); USER = await window.claude.use("user");
+    if(DB && USER){
+      const id = await USER.id();
+      if(id){ dbDoc = DB.collection("data/users/"+id).doc("progress"); await syncDown(); }
+    }
+  }catch(e){ dbDoc=null; }
+  render();
+})();
+async function syncDown(){
+  if(!dbDoc) return;
+  try{
+    const snap = await dbDoc.get();
+    const remote = snap && (typeof snap.data==="function" ? snap.data() : snap);
+    if(remote && remote.state){
+      const r = JSON.parse(remote.state);
+      if((r.xp||0) > (S.xp||0)){ S = Object.assign(blank(), r); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+    }
+  }catch(e){}
+}
+async function syncUp(){
+  if(!dbDoc) return;
+  try{ await dbDoc.set({ state: JSON.stringify(S), at: Date.now() }); }catch(e){}
+}
+async function askClaude(prompt, json){
+  if(!AI) throw new Error("no-ai");
+  if(json && typeof AI.json === "function"){
+    try{ return await AI.json(prompt); }catch(e){ if(e && e.code && e.code!=="parse_error") throw e; }
+  }
+  const res = await AI(prompt);
+  const text = (res && res.text) || "";
+  if(!json) return text;
+  const m = text.match(/\{[\s\S]*\}/); if(!m) throw new Error("bad-json");
+  return JSON.parse(m[0]);
+}
+function aiErr(e){
+  if(e && e.code==="not_granted") return "Accès à Claude refusé. Tu peux l'autoriser lors de la prochaine demande.";
+  if(e && e.code==="rate_limited") return "Trop de demandes d'un coup — réessaie dans une minute.";
+  return "Claude n'a pas pu répondre (connexion ?). Le corrigé hors-ligne reste disponible.";
+}
+
+/* ============ HELPERS ============ */
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim();
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const modOf = id => MODULES.find(m=>m.id===id);
+const OBJ = QUESTIONS.filter(q=>q.t!=="essay");
+const ESSAYS = QUESTIONS.filter(q=>q.t==="essay");
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"),1800); }
+function mastery(modId){
+  const qs = OBJ.filter(q=>!modId||q.m===modId); if(!qs.length) return 0;
+  const sum = qs.reduce((a,q)=>a+Math.min(3,(S.q[q.id]||{}).box||0),0);
+  return Math.round(sum/(qs.length*3)*100);
+}
+function errorsList(){ return OBJ.filter(q=>{const r=S.q[q.id]; return r && r.last===false;}); }
+function dueList(){ const n=Date.now(); return OBJ.filter(q=>{const r=S.q[q.id]; return r && r.box>0 && r.due<=n;}); }
+function pick(pool, n){
+  const now=Date.now();
+  const score = q => { const r=S.q[q.id]; if(!r) return 1+Math.random(); if(r.last===false) return Math.random(); if(r.due<=now) return 0.5+Math.random(); return 2+r.box+Math.random(); };
+  return pool.slice().sort((a,b)=>score(a)-score(b)).slice(0,n);
+}
+function header(backTo, title){
+  return `<div class="top">${backTo?`<button class="back" onclick="${backTo}">← Retour</button>`:`<div><span class="tag">L2 LLCER · Anglais</span></div>`}
+  <div class="pills"><span class="pill" title="Série de jours">🔥 ${S.streak||0}</span><span class="pill" title="Points">⭐ ${S.xp||0}</span></div></div>${title?`<h2 style="margin-bottom:12px">${title}</h2>`:""}`;
+}
+
+/* ============ HOME ============ */
+function home(){
+  view="home";
+  const doneToday = S.days[today()]||0, goal=S.goal||15;
+  const errs = errorsList().length, due=dueList().length;
+  app.innerHTML = header() + `
+  <div class="card hero">
+    <h1>Unwanted Classes</h1>
+    <div class="sub">African American & Southern Poor in U.S. Literature</div>
+    <div style="display:flex;justify-content:space-between;margin:14px 0 6px;font-size:14px;font-weight:600"><span>Maîtrise globale</span><span>${mastery()}%</span></div>
+    <div class="bar"><i style="width:${mastery()}%"></i></div>
+    <div style="display:flex;justify-content:space-between;margin:12px 0 6px;font-size:14px;font-weight:600"><span>Objectif du jour</span><span>${Math.min(doneToday,goal)}/${goal}</span></div>
+    <div class="bar"><i style="width:${Math.min(100,doneToday/goal*100)}%"></i></div>
+  </div>
+  <div class="grid">
+    <button class="tile" onclick="startQuiz(pick(OBJ,10),'Quiz rapide')"><span class="ic">⚡</span><b>Quiz rapide</b><small>10 questions choisies selon tes points faibles</small></button>
+    <button class="tile" onclick="errorsMode()"><span class="ic">🎯</span><b>Mes erreurs</b><small>${errs?errs+" question"+(errs>1?"s":"")+" à retravailler":"Aucune erreur en attente"}${due?` · ${due} à réviser`:""}</small></button>
+    <button class="tile" onclick="essayList()"><span class="ic">✍️</span><b>Rédaction</b><small>Paragraphes corrigés comme en contrôle</small></button>
+    <button class="tile" onclick="examIntro()"><span class="ic">⏱️</span><b>Examen blanc</b><small>Questions + rédaction, chrono, note /20</small></button>
+    <button class="tile" onclick="flashMode()"><span class="ic">🃏</span><b>Flashcards</b><small>${LEXICON.length} notions & mots du cours</small></button>
+    <button class="tile" onclick="sheetsList()"><span class="ic">📑</span><b>Fiches</b><small>L'essentiel de chaque CM et TD</small></button>
+  </div>
+  <div class="section-title"><h3>Par chapitre</h3><small>${OBJ.length} questions · ${ESSAYS.length} sujets</small></div>
+  ${MODULES.map(m=>{const p=mastery(m.id), n=QUESTIONS.filter(q=>q.m===m.id).length; return `
+    <button class="mod" onclick="moduleView('${m.id}')"><span class="ic">${m.icon}</span>
+    <span class="t"><b>${esc(m.title)}</b><small>${m.tag} · ${n} questions</small><div class="bar" style="margin-top:6px"><i style="width:${p}%"></i></div></span>
+    <span class="pct">${p}%</span></button>`;}).join("")}
+  <div class="card" style="margin-top:18px">
+    <div class="row" style="align-items:center"><div><b>Objectif quotidien</b><div class="small muted">Nombre de questions par jour</div></div>
+    <div class="seg" style="flex:0 0 auto;margin:0">${[10,15,25].map(g=>`<button class="${goal===g?"on":""}" onclick="S.goal=${g};save();home()">${g}</button>`).join("")}</div></div>
+    <p class="small muted" style="margin-top:10px">${AI?'<span class="ai-badge">Claude connecté</span> Corrections et explications personnalisées actives.':IN_CLAUDE?'Connexion à Claude en cours…':'Appli hors-ligne : corrections par grille et corrigés modèles. Pour une correction par Claude, utilise le bouton « Corriger avec Claude » dans une rédaction.'}</p>
+    ${BUILD.startsWith("__")?"":`<p class="small muted">Version du ${BUILD} · ${QUESTIONS.length} questions</p>`}
+  </div>`;
+  window.scrollTo(0,0);
+}
+let view="home";
+
+/* ============ MODULE ============ */
+function moduleView(id){
+  const m=modOf(id), qs=OBJ.filter(q=>q.m===id), es=ESSAYS.filter(q=>q.m===id);
+  app.innerHTML = header("home()") + `
+  <span class="tag">${m.tag}</span><h2 style="margin:6px 0 12px">${m.icon} ${esc(m.title)}</h2>
+  <div class="card"><div style="display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:6px"><span>Maîtrise</span><span>${mastery(id)}%</span></div><div class="bar"><i style="width:${mastery(id)}%"></i></div></div>
+  <button class="btn" onclick="startQuiz(shuffle(OBJ.filter(q=>q.m==='${id}')),'${esc(m.title).replace(/'/g,"\\'")}')">▶ Tout le chapitre (${qs.length} questions)</button>
+  <button class="btn sec" onclick="sheetView('${id}')">📑 Lire la fiche</button>
+  ${es.length?`<div class="section-title"><h3>Rédaction</h3></div>`+es.map(e=>essayRow(e)).join(""):""}`;
+  window.scrollTo(0,0);
+}
+function essayRow(e){
+  const best=S.essays[e.id];
+  return `<button class="mod" onclick="essayView('${e.id}')"><span class="ic">✍️</span><span class="t"><b style="font-weight:600;font-size:14px">${esc(e.q.length>110?e.q.slice(0,107)+"…":e.q)}</b><small>${modOf(e.m).title}${best?` · meilleure note : ${best}/20`:""}</small></span></button>`;
+}
+
+/* ============ QUIZ ENGINE ============ */
+let Z=null;
+function startQuiz(list, title, exam){
+  if(!list.length){ toast("Rien à réviser ici pour l'instant 🎉"); return; }
+  Z={ list:shuffle(list).slice(0,list.length), i:0, good:0, title, answered:false, exam:!!exam, answers:[], start:Date.now() };
+  if(!exam) Z.list = list; // keep priority order for smart picks
+  qView();
+}
+function errorsMode(){
+  const l = errorsList().concat(dueList().filter(q=>!errorsList().includes(q)));
+  startQuiz(l.slice(0,15), "Mes erreurs");
+}
+function qView(){
+  const q=Z.list[Z.i], m=modOf(q.m); Z.answered=false; Z.sel=null;
+  let body="";
+  if(q.t==="mcq"){
+    const order = shuffle(q.o.map((t,i)=>i)); Z.order=order;
+    body = order.map(i=>`<button class="opt" data-i="${i}" onclick="answerMcq(${i})">${esc(q.o[i])}</button>`).join("");
+  } else if(q.t==="tf"){
+    body = `<div class="tf"><button class="opt" data-i="1" onclick="answerTf(true)">✔ True</button><button class="opt" data-i="0" onclick="answerTf(false)">✘ False</button></div>`;
+  } else if(q.t==="fill"){
+    body = `<form onsubmit="event.preventDefault();answerFill()"><input type="text" id="fillIn" autocomplete="off" autocapitalize="off" placeholder="Ta réponse…"><button class="btn" type="submit">Valider</button></form>`;
+  }
+  app.innerHTML = header(Z.exam?"quitExam()":"home()") + `
+  <div class="progress-top"><span>${Z.i+1}/${Z.list.length}</span><div class="bar"><i style="width:${(Z.i)/Z.list.length*100}%"></i></div>${Z.exam?`<span id="timer"></span>`:`<span>✓ ${Z.good}</span>`}</div>
+  <span class="tag">${m.icon} ${esc(m.title)}</span>
+  <div class="q">${esc(q.q)}</div>
+  <div id="ans">${body}</div>
+  <div id="fb"></div>`;
+  if(q.t==="fill") setTimeout(()=>{const i=$("#fillIn"); i&&i.focus();},50);
+  window.scrollTo(0,0); tick();
+}
+function lock(){ document.querySelectorAll("#ans .opt, #ans input, #ans button").forEach(b=>b.disabled=true); }
+function answerMcq(i){ if(Z.answered) return; const q=Z.list[Z.i]; const ok=i===q.a;
+  document.querySelectorAll("#ans .opt").forEach(b=>{const k=+b.dataset.i; if(Z.exam){ if(k===i) b.classList.add("sel"); } else { if(k===q.a) b.classList.add("ok"); else if(k===i) b.classList.add("ko"); }});
+  finish(ok, q.o[i]); }
+function answerTf(v){ if(Z.answered) return; const q=Z.list[Z.i]; const ok=v===q.a;
+  document.querySelectorAll("#ans .opt").forEach(b=>{const k=b.dataset.i==="1"; if(Z.exam){ if(k===v) b.classList.add("sel"); } else { if(k===q.a) b.classList.add("ok"); else if(k===v) b.classList.add("ko"); }});
+  finish(ok, v?"True":"False"); }
+function answerFill(){ if(Z.answered) return; const q=Z.list[Z.i]; const v=$("#fillIn").value; if(!v.trim()) return;
+  const n=norm(v); const ok=q.a.some(a=>{const x=norm(a); return n===x || (x.length>=4 && n.includes(x));});
+  const inp=$("#fillIn"); if(!Z.exam){ inp.style.borderColor= ok?"var(--ok)":"var(--ko)"; inp.style.background= ok?"var(--ok-soft)":"var(--ko-soft)"; }
+  finish(ok, v); }
+function rightAnswer(q){ return q.t==="mcq"?q.o[q.a]:q.t==="tf"?(q.a?"True":"False"):q.a[0]; }
+function finish(ok, given){
+  Z.answered=true; lock(); const q=Z.list[Z.i];
+  if(ok) Z.good++;
+  Z.answers.push({q, ok, given});
+  record(q.id, ok);
+  const last = Z.i===Z.list.length-1;
+  if(Z.exam){ $("#fb").innerHTML=`<button class="btn" onclick="next()">${last?"Passer à la rédaction →":"Question suivante →"}</button>`; return; }
+  $("#fb").innerHTML = `
+  <div class="fb ${ok?"ok":"ko"}">
+    <h3>${ok?"✓ Bonne réponse !":"✗ Pas tout à fait"}</h3>
+    ${ok?"":`<p><b>Réponse attendue :</b> ${esc(rightAnswer(q))}</p>`}
+    <p>${esc(q.e)}</p>
+    <div id="simpleBox"></div>
+  </div>
+  ${ok?"":`<button class="btn sec" id="simpleBtn" onclick="showSimple()">🤔 Je ne comprends toujours pas</button>`}
+  <button class="btn" onclick="next()">${last?"Voir mon résultat":"Question suivante →"}</button>`;
+}
+function showSimple(){
+  const q=Z.list[Z.i];
+  $("#simpleBtn").remove();
+  $("#simpleBox").innerHTML = `<div class="simple"><b>💡 En simple :</b> ${esc(q.s)}
+  ${AI?`<div class="chat" id="chat"></div>
+  <form onsubmit="event.preventDefault();askMore()" style="margin-top:8px"><input type="text" id="askIn" placeholder="Pose ta question à Claude (ex : c'est quoi un paradoxe ?)"><button class="btn sec" type="submit">Demander à Claude</button></form>`:""}</div>`;
+}
+let chatHist=[];
+async function askMore(){
+  const inp=$("#askIn"); const v=inp.value.trim(); if(!v) return; inp.value="";
+  const q=Z.list[Z.i]; const chat=$("#chat");
+  chat.insertAdjacentHTML("beforeend",`<div class="bubble me">${esc(v)}</div><div class="bubble ai" id="aiLive"><span class="spin"></span></div>`);
+  const prompt = `Tu es un tuteur bienveillant pour une étudiante française de L2 LLCER Anglais (littérature afro-américaine : Morrison, Sula, Baldwin, Jacobs, Rankine…).
+Question du quiz : "${q.q}"
+Bonne réponse : "${rightAnswer(q)}"
+Explication déjà donnée : "${q.e}"
+Explication simple déjà donnée : "${q.s}"
+L'étudiante demande : "${v}"
+Réponds en français, en 3 à 6 phrases maximum, très simplement, avec un exemple concret ou une astuce mnémotechnique. Garde les termes clés anglais entre guillemets. Pas de markdown.`;
+  try{ const t = await askClaude(prompt,false); $("#aiLive").textContent=t; }
+  catch(e){ $("#aiLive").textContent=aiErr(e); }
+  $("#aiLive").removeAttribute("id");
+}
+function next(){
+  if(Z.i < Z.list.length-1){ Z.i++; qView(); return; }
+  if(Z.exam){ examEssay(); return; }
+  results();
+}
+function results(){
+  const n=Z.list.length, g=Z.good, pct=Math.round(g/n*100);
+  const msg = pct>=90?"Excellent, tu maîtrises ! 🏆":pct>=70?"Très bien, continue comme ça 💪":pct>=50?"C'est en bonne voie, revois tes erreurs 📚":"Pas de panique : relis la fiche puis refais le quiz 🌱";
+  const wrong = Z.answers.filter(a=>!a.ok);
+  app.innerHTML = header("home()") + `
+  <div class="card" style="text-align:center"><div class="muted small">${esc(Z.title)}</div><div class="score">${g}/${n}</div><p>${msg}</p></div>
+  ${wrong.length?`<div class="section-title"><h3>À retenir</h3></div>`+wrong.map(a=>`<div class="card"><p><b>${esc(a.q.q)}</b></p><p class="small" style="color:var(--ko)">Ta réponse : ${esc(a.given)}</p><p class="small" style="color:var(--ok)">Bonne réponse : ${esc(rightAnswer(a.q))}</p><p class="small muted">💡 ${esc(a.q.s)}</p></div>`).join(""):""}
+  ${wrong.length?`<button class="btn" onclick="startQuiz(Z.answers.filter(a=>!a.ok).map(a=>a.q),'Rattrapage')">Refaire mes erreurs</button>`:""}
+  <button class="btn sec" onclick="home()">Retour à l'accueil</button>`;
+  window.scrollTo(0,0);
+}
+
+/* ============ ESSAYS ============ */
+function essayList(){
+  app.innerHTML = header("home()","✍️ Rédaction") + `
+  <p class="muted small" style="margin-bottom:12px">Écris en anglais comme en contrôle. ${AI?"Claude te corrige : fond, méthode et langue, avec une note /20.":"Correction hors-ligne : grille des idées attendues + corrigé modèle."}</p>
+  ${MODULES.map(m=>{const es=ESSAYS.filter(e=>e.m===m.id); return es.length?`<div class="section-title"><h3 style="font-size:15px">${m.icon} ${esc(m.title)}</h3></div>`+es.map(essayRow).join(""):""}).join("")}`;
+  window.scrollTo(0,0);
+}
+const drafts = {};
+let curEssay=null;
+function essayView(id, examMode){
+  const e=QUESTIONS.find(q=>q.id===id); const m=modOf(e.m); curEssay=id;
+  let d=""; try{ d=localStorage.getItem("draft-"+id)||""; }catch(_){}
+  app.innerHTML = header(examMode?"quitExam()":"essayList()") + `
+  ${examMode?`<div class="progress-top"><span>Rédaction finale</span><div class="bar"><i style="width:100%"></i></div><span id="timer"></span></div>`:""}
+  <span class="tag">${m.icon} ${esc(m.title)}</span>
+  <div class="q">${esc(e.q)}</div>
+  ${e.ctx?`<div class="ctx">${esc(e.ctx)}</div>`:""}
+  <details><summary>Conseils de méthode</summary><ul class="clean small">
+    <li>Commence par une phrase qui annonce ton idée (topic sentence).</li>
+    <li>Cite le texte entre guillemets, citations courtes, avec la page ou la ligne.</li>
+    <li>Analyse les mots (sens, connotations, figures de style), puis interprète.</li>
+    <li>Utilise des connecteurs : <i>moreover, however, whereas, thus, ultimately</i>.</li>
+  </ul></details>
+  <textarea id="essay" placeholder="Write your paragraph in English…" oninput="essayInput('${id}')">${esc(d)}</textarea>
+  <div class="wc" id="wc"></div>
+  <button class="btn" id="corrBtn" onclick="correct('${id}',${!!examMode})">${AI?"✨ Faire corriger par Claude":"Corriger ma réponse"}</button>
+  ${(!AI && !examMode && !IN_CLAUDE)?`<button class="btn sec" onclick="sendToClaude('${id}')">✨ Corriger avec Claude (ouvre claude.ai)</button>`:""}
+  ${examMode?"":`<button class="btn ghost" onclick="showModel('${id}')">Voir directement le corrigé modèle</button>`}
+  <div id="corr"></div>`;
+  essayInput(id); window.scrollTo(0,0); tick();
+}
+function essayInput(id){
+  const v=$("#essay").value; const w=(v.trim().match(/\S+/g)||[]).length;
+  $("#wc").textContent = w+" mots" + (w<60?" · vise au moins 80-120 mots":"");
+  try{ localStorage.setItem("draft-"+id, v); }catch(_){}
+}
+function offlineGrade(e, text){
+  const low=text.toLowerCase();
+  const found = e.k.map(k=>({p:k.p, ok:k.w.some(w=>low.includes(w.toLowerCase()))}));
+  const words=(text.trim().match(/\S+/g)||[]).length;
+  const quotes=(text.match(/["“”«»]/g)||[]).length>=2;
+  const hit=found.filter(f=>f.ok).length;
+  let score = Math.round((hit/found.length)*14 + Math.min(4, words/30) + (quotes?2:0));
+  return { found, words, quotes, score:Math.max(0,Math.min(20,score)) };
+}
+function modelBlock(e){ return `<details ${AI?"":"open"}><summary>📘 Corrigé modèle</summary><div class="card" style="margin-top:6px;font-size:15px;line-height:1.6">${esc(e.model)}</div></details>`; }
+function showModel(id){ const e=QUESTIONS.find(q=>q.id===id); $("#corr").innerHTML = modelBlock(e).replace("<details","<details open"); }
+async function correct(id, examMode){
+  const e=QUESTIONS.find(q=>q.id===id); const text=$("#essay").value.trim();
+  if((text.match(/\S+/g)||[]).length<15){ toast("Écris au moins quelques phrases 🙂"); return; }
+  const off = offlineGrade(e,text);
+  const btn=$("#corrBtn"); btn.disabled=true;
+  const offlineHtml = `
+    <div class="card"><div style="display:flex;align-items:center;gap:14px"><div class="score" style="font-size:42px">${off.score}<span style="font-size:20px">/20</span></div><div class="small muted">Note indicative (grille hors-ligne) · ${off.words} mots ${off.quotes?"· citations ✓":"· pense aux citations !"}</div></div></div>
+    <div class="card"><h3 style="margin-bottom:6px">Idées attendues</h3>${off.found.map(f=>`<div class="chk"><span class="d" style="color:${f.ok?"var(--ok)":"var(--ko)"}">${f.ok?"✓":"✗"}</span><span>${esc(f.p)}</span></div>`).join("")}
+    <p class="small muted" style="margin-top:8px">La grille repère les mots-clés : compare aussi avec le corrigé pour juger la qualité de ton analyse.</p></div>
+    ${modelBlock(e)}`;
+  if(!AI){ finishEssay(e, off.score, offlineHtml, examMode); return; }
+  btn.innerHTML=`<span class="spin"></span> Claude corrige ta copie…`;
+  const prompt = `Tu es un correcteur exigeant mais bienveillant d'une licence LLCER Anglais (L2, université française, cours de littérature nord-américaine : « Unwanted Classes: African American and Southern Poor in U.S. Literature »). Corrige ce paragraphe écrit en anglais par une étudiante, comme pour un contrôle.
+
+SUJET : ${e.q}
+${e.ctx?`EXTRAIT : ${e.ctx}\n`:""}IDÉES ATTENDUES (grille) : ${e.k.map(k=>k.p).join(" ; ")}
+CORRIGÉ MODÈLE (référence, ne pas exiger mot pour mot) : ${e.model}
+
+COPIE DE L'ÉTUDIANTE :
+"""${text}"""
+
+Évalue : contenu/connaissances du cours, méthode (phrase d'annonce, citations, analyse, interprétation), qualité de l'anglais.
+Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, de la forme :
+{"note": nombre entier sur 20,
+ "appreciation": "2 phrases en français, encourageantes et honnêtes",
+ "points_forts": ["en français, 1 à 3 éléments"],
+ "a_ameliorer": ["en français, 2 à 4 conseils précis sur le fond et la méthode (idées manquantes, erreurs factuelles à corriger avec la bonne info)"],
+ "erreurs_langue": [{"faux":"extrait exact fautif","correct":"version corrigée","pourquoi":"explication courte en français"}],
+ "version_amelioree": "le paragraphe de l'étudiante réécrit en meilleur anglais académique en gardant ses idées, 150 mots max"}
+Maximum 6 erreurs de langue, les plus importantes. Si la copie contient une erreur sur le cours (date, personnage, auteur), signale-la clairement.`;
+  try{
+    const r = await askClaude(prompt,true);
+    const note = Math.max(0,Math.min(20,Math.round(+r.note||0)));
+    const html = `
+    <div class="card"><div style="display:flex;align-items:center;gap:14px"><div class="score" style="font-size:42px">${note}<span style="font-size:20px">/20</span></div><div><span class="ai-badge">Corrigé par Claude</span><p class="small" style="margin-top:6px">${esc(r.appreciation||"")}</p></div></div></div>
+    ${(r.points_forts||[]).length?`<div class="fb ok"><h3>👍 Points forts</h3><ul class="clean">${r.points_forts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+    ${(r.a_ameliorer||[]).length?`<div class="fb ko"><h3>🛠 À améliorer</h3><ul class="clean">${r.a_ameliorer.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+    ${(r.erreurs_langue||[]).length?`<div class="fb info"><h3>🔤 Anglais</h3><ul class="clean lang">${r.erreurs_langue.map(x=>`<li><s>${esc(x.faux||"")}</s> → <ins>${esc(x.correct||"")}</ins><br><span class="small muted">${esc(x.pourquoi||"")}</span></li>`).join("")}</ul></div>`:""}
+    ${r.version_amelioree?`<details><summary>✨ Ton paragraphe amélioré</summary><div class="card" style="margin-top:6px;font-size:15px;line-height:1.6">${esc(r.version_amelioree)}</div></details>`:""}
+    <div class="card"><h3 style="margin-bottom:6px">Grille des idées attendues</h3>${off.found.map(f=>`<div class="chk"><span class="d" style="color:${f.ok?"var(--ok)":"var(--muted)"}">${f.ok?"✓":"·"}</span><span>${esc(f.p)}</span></div>`).join("")}</div>
+    ${modelBlock(e)}
+    <div class="simple"><b>Une question sur la correction ?</b><div class="chat" id="chat"></div>
+    <form onsubmit="event.preventDefault();askEssay('${id}')" style="margin-top:8px"><input type="text" id="askIn" placeholder="Ex : pourquoi ma phrase d'intro n'est pas bonne ?"><button class="btn sec" type="submit">Demander à Claude</button></form></div>`;
+    finishEssay(e, note, html, examMode, text, r);
+  }catch(err){
+    toast(aiErr(err));
+    finishEssay(e, off.score, `<p class="small muted">${esc(aiErr(err))}</p>`+offlineHtml, examMode);
+  }
+}
+async function sendToClaude(id){
+  const text=$("#essay").value.trim();
+  if(text){ try{ await navigator.clipboard.writeText(text); toast("Texte copié : colle-le dans la page Claude"); }catch(e){} }
+  setTimeout(()=>{ location.href = CLAUDE_URL + "#essay-" + id; }, text?900:0);
+}
+let lastCorr=null;
+function finishEssay(e, score, html, examMode, text, r){
+  lastCorr={text, r};
+  S.essays[e.id]=Math.max(S.essays[e.id]||0, score); S.xp+=score*2; bumpDay(); save();
+  const btn=$("#corrBtn"); if(btn) btn.remove();
+  if(examMode){ Z.essayScore=score; Z.essayHtml=html; examResults(); return; }
+  $("#corr").innerHTML = `<div class="section-title"><h3>Correction</h3></div>`+html+`<button class="btn sec" onclick="essayView('${e.id}')">Réécrire ma copie</button>`;
+  $("#corr").scrollIntoView({behavior:"smooth"});
+}
+async function askEssay(id){
+  const inp=$("#askIn"); const v=inp.value.trim(); if(!v) return; inp.value="";
+  const e=QUESTIONS.find(q=>q.id===id); const chat=$("#chat");
+  chat.insertAdjacentHTML("beforeend",`<div class="bubble me">${esc(v)}</div><div class="bubble ai" id="aiLive"><span class="spin"></span></div>`);
+  const prompt=`Tu es le tuteur d'une étudiante de L2 LLCER Anglais. Sujet : "${e.q}". Sa copie : """${(lastCorr&&lastCorr.text)||""}""". Ta correction : ${JSON.stringify((lastCorr&&lastCorr.r)||{})}.
+Elle demande : "${v}". Réponds en français, simplement, en 3 à 6 phrases, avec un exemple de phrase en anglais si utile. Pas de markdown.`;
+  try{ $("#aiLive").textContent = await askClaude(prompt,false); }catch(err){ $("#aiLive").textContent=aiErr(err); }
+  $("#aiLive").removeAttribute("id");
+}
+
+/* ============ EXAM ============ */
+let timerInt=null;
+function examIntro(){
+  app.innerHTML = header("home()","⏱️ Examen blanc") + `
+  <div class="card"><p>Conditions d'examen : <b>pas de correction pendant l'épreuve</b>.</p>
+  <ul class="clean"><li><b>Partie 1</b> : questions de cours sur tout le programme (10 points)</li>
+  <li><b>Partie 2</b> : un paragraphe argumenté en anglais (10 points)</li></ul>
+  <p class="small muted">Le chrono est indicatif : vise ~1 min par question et 20 min pour la rédaction.</p></div>
+  <div class="seg" id="len">${[10,15,20].map((n,i)=>`<button class="${i===1?"on":""}" onclick="document.querySelectorAll('#len button').forEach(b=>b.classList.remove('on'));this.classList.add('on');examN=${n}">${n} questions</button>`).join("")}</div>
+  <button class="btn" onclick="startExam()">Commencer l'examen</button>`;
+}
+let examN=15;
+function startExam(){
+  const byMod={}; shuffle(OBJ).forEach(q=>{(byMod[q.m]=byMod[q.m]||[]).push(q);});
+  const list=[]; let k=0; const mods=shuffle(Object.keys(byMod));
+  while(list.length<examN){ const m=mods[k%mods.length]; const q=byMod[m].shift(); if(q) list.push(q); k++; if(k>500) break; }
+  startQuiz(list,"Examen blanc",true);
+  Z.essay = shuffle(ESSAYS)[0];
+  clearInterval(timerInt); timerInt=setInterval(tick,1000);
+}
+function tick(){ const t=$("#timer"); if(!t||!Z||!Z.exam) return; const s=Math.floor((Date.now()-Z.start)/1000); t.textContent=`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
+function examEssay(){ essayView(Z.essay.id, true); }
+function quitExam(){ clearInterval(timerInt); Z=null; home(); }
+function examResults(){
+  clearInterval(timerInt);
+  const p1 = Z.good/Z.list.length*10, p2=(Z.essayScore||0)/2, total=Math.round((p1+p2)*2)/2;
+  const mins=Math.round((Date.now()-Z.start)/60000);
+  const wrong=Z.answers.filter(a=>!a.ok);
+  app.innerHTML = header("quitExam()") + `
+  <div class="card" style="text-align:center"><div class="muted small">Examen blanc · ${mins} min</div><div class="score">${total}<span style="font-size:24px">/20</span></div>
+  <p>Questions : <b>${Z.good}/${Z.list.length}</b> (${p1.toFixed(1)}/10) · Rédaction : <b>${p2.toFixed(1)}/10</b></p></div>
+  <div class="section-title"><h3>Partie 1 — corrections</h3></div>
+  ${Z.answers.map(a=>`<div class="card"><p class="small"><b>${a.ok?"✓":"✗"} ${esc(a.q.q)}</b></p>${a.ok?"":`<p class="small" style="color:var(--ko)">Ta réponse : ${esc(a.given)}</p>`}<p class="small" style="color:var(--ok)">Réponse : ${esc(rightAnswer(a.q))}</p>${a.ok?"":`<p class="small muted">${esc(a.q.e)}</p>`}</div>`).join("")}
+  <div class="section-title"><h3>Partie 2 — rédaction</h3></div>
+  <p class="small"><b>${esc(Z.essay.q)}</b></p>
+  ${Z.essayHtml||""}
+  ${wrong.length?`<button class="btn" onclick="startQuiz(Z.answers.filter(a=>!a.ok).map(a=>a.q),'Rattrapage')">Retravailler mes erreurs</button>`:""}
+  <button class="btn sec" onclick="quitExam()">Retour à l'accueil</button>`;
+  window.scrollTo(0,0);
+}
+
+/* ============ FLASHCARDS ============ */
+let F=null;
+function flashMode(){
+  const now=Date.now();
+  const deck = LEXICON.map((c,i)=>({c,i,r:S.flash[i]||{box:0,due:0}})).sort((a,b)=>(a.r.due-b.r.due)||(a.r.box-b.r.box)||Math.random()-.5);
+  F={deck, i:0, known:0}; flashView();
+}
+function flashView(){
+  if(F.i>=F.deck.length || F.i>=20){
+    app.innerHTML=header("home()","🃏 Flashcards")+`<div class="card" style="text-align:center"><div class="score">${F.known}/${F.i}</div><p>cartes connues</p></div><button class="btn" onclick="flashMode()">Nouvelle série</button><button class="btn sec" onclick="home()">Accueil</button>`; return;
+  }
+  const {c}=F.deck[F.i];
+  app.innerHTML = header("home()","🃏 Flashcards") + `
+  <div class="progress-top"><span>${F.i+1}/${Math.min(20,F.deck.length)}</span><div class="bar"><i style="width:${F.i/Math.min(20,F.deck.length)*100}%"></i></div></div>
+  <div class="flash" id="fc" onclick="this.classList.toggle('flip')"><div class="flash-in"><div class="face front">${esc(c[0])}</div><div class="face back">${esc(c[1])}</div></div></div>
+  <p class="small muted" style="text-align:center">Touche la carte pour la retourner</p>
+  <div class="row"><button class="btn sec" onclick="flashAns(false)">🔁 À revoir</button><button class="btn" onclick="flashAns(true)">✓ Je savais</button></div>`;
+}
+function flashAns(ok){
+  const it=F.deck[F.i]; const r=S.flash[it.i]||{box:0,due:0};
+  r.box= ok?Math.min(5,r.box+1):0; r.due=Date.now()+INTERVALS[r.box]; S.flash[it.i]=r;
+  if(ok){F.known++; S.xp+=3;} bumpDay(); save(); F.i++; flashView();
+}
+
+/* ============ SHEETS ============ */
+function sheetsList(){
+  app.innerHTML = header("home()","📑 Fiches de révision") + MODULES.map(m=>`<button class="mod" onclick="sheetView('${m.id}')"><span class="ic">${m.icon}</span><span class="t"><b>${esc(m.title)}</b><small>${m.tag}</small></span><span class="pct">›</span></button>`).join("");
+  window.scrollTo(0,0);
+}
+function sheetView(id){
+  const m=modOf(id);
+  app.innerHTML = header("sheetsList()") + `<span class="tag">${m.tag}</span><h2 style="margin:6px 0 12px">${m.icon} ${esc(m.title)}</h2>
+  <div class="card"><ul class="clean sheet">${(SHEETS[id]||[]).map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  <button class="btn" onclick="startQuiz(shuffle(OBJ.filter(q=>q.m==='${id}')),'${esc(m.title).replace(/'/g,"\\'")}')">Me tester sur ce chapitre</button>`;
+  window.scrollTo(0,0);
+}
+
+function render(){
+  if(document.querySelector(".hero")) home();
+  else if(AI && document.querySelector("#essay") && !document.querySelector("#corr").innerHTML && !(Z&&Z.exam)) essayView(curEssay);
+}
+function route(){
+  const h=(location.hash||"").slice(1);
+  if(h.startsWith("essay-") && QUESTIONS.some(q=>q.id===h.slice(6)&&q.t==="essay")){ essayView(h.slice(6)); if(IN_CLAUDE && !$("#essay").value) setTimeout(()=>toast("Colle ton texte : appui long → Coller"),600); return true; }
+  return false;
+}
+if(!route()) home();
+window.addEventListener("hashchange", route);
+
+/* ============ APPLI INSTALLÉE (PWA) ============ */
+if(!IN_CLAUDE && "serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    reg.addEventListener("updatefound",()=>{
+      const w=reg.installing; if(!w) return;
+      w.addEventListener("statechange",()=>{ if(w.state==="installed" && navigator.serviceWorker.controller) toast("Nouveaux cours disponibles : relance l'appli 🔄"); });
+    });
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>

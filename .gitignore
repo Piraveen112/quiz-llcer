@@ -1,0 +1,7 @@
+# Les PDF des cours restent sur l'ordinateur (jamais publies)
+cours/
+outils/_pages/
+outils/_sauvegardes/
+outils/journal.txt
+.claude/
+__pycache__/

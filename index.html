@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a2e3a">
+<title>Quiz LLCER — Littérature américaine L2</title>
+<!--PWA-->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<!--/PWA-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f2ea; --card:#fffdf9; --ink:#2a2226; --muted:#776a6f; --line:#e6dccf;
+  --accent:#7a2e3a; --accent-soft:#f3e3e2; --gold:#b5832a; --ok:#2f7d4f; --ok-soft:#e3f2e8;
+  --ko:#b3372f; --ko-soft:#f9e4e1; --info:#2d5b8a; --info-soft:#e3edf7;
+  --radius:16px; --shadow:0 1px 2px rgba(42,34,38,.06),0 4px 14px rgba(42,34,38,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#17131a; --card:#221c25; --ink:#f1e9ec; --muted:#a99ca3; --line:#352c38;
+    --accent:#e58a98; --accent-soft:#3a2229; --gold:#e0b45c; --ok:#6fcf97; --ok-soft:#1d3326;
+    --ko:#ff8a80; --ko-soft:#3b1f1d; --info:#8fb8e8; --info-soft:#1d2a3b; --shadow:none; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 96px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.2;margin:0}
+h1{font-size:26px} h2{font-size:21px} h3{font-size:17px}
+p{margin:.4em 0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;padding:6px 0}
+.pills{display:flex;gap:8px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.hero{background:linear-gradient(135deg,var(--accent),#4b1c27);color:#fff;border:0}
+@media (prefers-color-scheme:dark){.hero{background:linear-gradient(135deg,#6b2b37,#2e1820)}}
+.hero .sub{opacity:.85;font-size:14px}
+.bar{height:8px;background:rgba(127,127,127,.18);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .4s}
+.hero .bar{background:rgba(255,255,255,.25)} .hero .bar>i{background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:left;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;min-height:92px}
+.tile b{font-size:15px} .tile small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.tile .ic{font-size:22px}
+.tile:active,.mod:active,.opt:active{transform:scale(.985)}
+.section-title{display:flex;justify-content:space-between;align-items:baseline;margin:20px 2px 10px}
+.section-title small{color:var(--muted)}
+.mod{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.mod .ic{font-size:22px;width:30px;text-align:center}
+.mod .t{flex:1;min-width:0} .mod .t b{display:block;font-size:15px}
+.mod .t small{color:var(--muted);font-size:12px}
+.mod .pct{font-weight:700;font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 7px}
+.q{font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.35;margin:10px 0 14px}
+.ctx{border-left:3px solid var(--gold);padding:8px 12px;margin:8px 0 12px;font-style:italic;color:var(--muted);background:rgba(181,131,42,.07);border-radius:0 10px 10px 0}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:9px;font-size:15.5px}
+.opt.sel{border-color:var(--accent)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ko{border-color:var(--ko);background:var(--ko-soft)}
+.opt[disabled]{cursor:default}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf .opt{text-align:center;font-weight:600}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+input[type=text]:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:220px;resize:vertical;line-height:1.55}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--accent);color:#fff;font-weight:700;border-radius:12px;padding:14px 16px;margin-top:8px}
+@media (prefers-color-scheme:dark){.btn{color:#1a1114}}
+.btn.sec{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost{background:transparent;color:var(--accent);padding:10px}
+.btn[disabled]{opacity:.5}
+.row{display:flex;gap:10px} .row>*{flex:1}
+.fb{border-radius:14px;padding:14px;margin-top:12px}
+.fb.ok{background:var(--ok-soft)} .fb.ko{background:var(--ko-soft)} .fb.info{background:var(--info-soft)}
+.fb h3{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.fb.ok h3{color:var(--ok)} .fb.ko h3{color:var(--ko)} .fb.info h3{color:var(--info)}
+.fb p{font-size:15px}
+.simple{margin-top:10px;padding:12px;border-radius:12px;background:var(--card);border:1px dashed var(--line)}
+.progress-top{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:13px;color:var(--muted);font-weight:600}
+.progress-top .bar{flex:1}
+.muted{color:var(--muted)} .small{font-size:13px}
+ul.clean{padding-left:18px;margin:6px 0} ul.clean li{margin:4px 0}
+.sheet li{margin:8px 0;line-height:1.5}
+.flash{perspective:1000px;height:240px;margin:14px 0}
+.flash-in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flash.flip .flash-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.face.front{font-family:Fraunces,serif;font-size:26px;font-weight:700}
+.face.back{transform:rotateY(180deg);font-size:16.5px}
+.score{font-family:Fraunces,serif;font-size:56px;font-weight:700;color:var(--accent);line-height:1}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.chk:last-child{border:0}
+.chk .d{flex:0 0 22px;font-weight:700}
+.chat{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.bubble{padding:10px 12px;border-radius:12px;font-size:14.5px;white-space:pre-wrap}
+.bubble.me{background:var(--accent-soft);align-self:flex-end;max-width:90%}
+.bubble.ai{background:var(--card);border:1px solid var(--line)}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ai-badge{font-size:11.5px;font-weight:700;color:var(--info);background:var(--info-soft);border-radius:6px;padding:2px 7px}
+.lang li{margin:6px 0}
+.lang s{color:var(--ko)} .lang ins{color:var(--ok);text-decoration:none;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin:10px 0}
+.seg button{flex:1;padding:8px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.on{color:#1a1114}}
+.wc{text-align:right;font-size:12.5px;color:var(--muted);margin-top:4px}
+details summary{cursor:pointer;font-weight:600;color:var(--accent);padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script>
+/* ============ CONFIG ============ */
+const CLAUDE_URL = "https://claude.ai/artifact/7Y9xjEyyYa9KRnuAhmJ5cB"; // version avec correction par Claude
+const IN_CLAUDE = /claude\.ai|claudeusercontent/.test(location.hostname) || !!window.claude;
+const BUILD = "__BUILD__";
+
+/* ============ STATE ============ */
+const KEY = "llcer-quiz-v1";
+const DAY = 86400000;
+const INTERVALS = [0, 1, 2, 4, 8, 16].map(d => d * DAY);
+let S = load();
+function blank(){ return { q:{}, essays:{}, flash:{}, days:{}, streak:0, lastDay:null, xp:0, goal:15 }; }
+function load(){ try{ return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){ return blank(); } }
+let saveTimer=null;
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  clearTimeout(saveTimer); saveTimer=setTimeout(syncUp, 1500);
+}
+const today = () => new Date().toISOString().slice(0,10);
+function bumpDay(n=1){
+  const d=today();
+  if(S.lastDay!==d){
+    const y=new Date(Date.now()-DAY).toISOString().slice(0,10);
+    S.streak = (S.lastDay===y) ? S.streak+1 : 1;
+    S.lastDay=d;
+  }
+  S.days[d]=(S.days[d]||0)+n;
+}
+function record(id, ok){
+  const r = S.q[id] || { box:0, seen:0, ok:0, ko:0, due:0, last:null };
+  r.seen++; if(ok){ r.ok++; r.box=Math.min(5, r.box+1); S.xp+=10; } else { r.ko++; r.box=0; S.xp+=2; }
+  r.last = ok; r.due = Date.now() + INTERVALS[r.box];
+  S.q[id]=r; bumpDay(); save();
+}
+
+/* ============ CLAUDE (artifact capabilities, optional) ============ */
+let AI=null, DB=null, USER=null, dbDoc=null;
+(async()=>{
+  if(!window.claude || !window.claude.use) return;
+  try{ AI = await window.claude.use("sample"); }catch(e){ AI=null; }
+  try{
+    DB = await window.claude.use("db"); USER = await window.claude.use("user");
+    if(DB && USER){
+      const id = await USER.id();
+      if(id){ dbDoc = DB.collection("data/users/"+id).doc("progress"); await syncDown(); }
+    }
+  }catch(e){ dbDoc=null; }
+  render();
+})();
+async function syncDown(){
+  if(!dbDoc) return;
+  try{
+    const snap = await dbDoc.get();
+    const remote = snap && (typeof snap.data==="function" ? snap.data() : snap);
+    if(remote && remote.state){
+      const r = JSON.parse(remote.state);
+      if((r.xp||0) > (S.xp||0)){ S = Object.assign(blank(), r); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+    }
+  }catch(e){}
+}
+async function syncUp(){
+  if(!dbDoc) return;
+  try{ await dbDoc.set({ state: JSON.stringify(S), at: Date.now() }); }catch(e){}
+}
+async function askClaude(prompt, json){
+  if(!AI) throw new Error("no-ai");
+  if(json && typeof AI.json === "function"){
+    try{ return await AI.json(prompt); }catch(e){ if(e && e.code && e.code!=="parse_error") throw e; }
+  }
+  const res = await AI(prompt);
+  const text = (res && res.text) || "";
+  if(!json) return text;
+  const m = text.match(/\{[\s\S]*\}/); if(!m) throw new Error("bad-json");
+  return JSON.parse(m[0]);
+}
+function aiErr(e){
+  if(e && e.code==="not_granted") return "Accès à Claude refusé. Tu peux l'autoriser lors de la prochaine demande.";
+  if(e && e.code==="rate_limited") return "Trop de demandes d'un coup — réessaie dans une minute.";
+  return "Claude n'a pas pu répondre (connexion ?). Le corrigé hors-ligne reste disponible.";
+}
+
+/* ============ HELPERS ============ */
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim();
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const modOf = id => MODULES.find(m=>m.id===id);
+const OBJ = QUESTIONS.filter(q=>q.t!=="essay");
+const ESSAYS = QUESTIONS.filter(q=>q.t==="essay");
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"),1800); }
+function mastery(modId){
+  const qs = OBJ.filter(q=>!modId||q.m===modId); if(!qs.length) return 0;
+  const sum = qs.reduce((a,q)=>a+Math.min(3,(S.q[q.id]||{}).box||0),0);
+  return Math.round(sum/(qs.length*3)*100);
+}
+function errorsList(){ return OBJ.filter(q=>{const r=S.q[q.id]; return r && r.last===false;}); }
+function dueList(){ const n=Date.now(); return OBJ.filter(q=>{const r=S.q[q.id]; return r && r.box>0 && r.due<=n;}); }
+function pick(pool, n){
+  const now=Date.now();
+  const score = q => { const r=S.q[q.id]; if(!r) return 1+Math.random(); if(r.last===false) return Math.random(); if(r.due<=now) return 0.5+Math.random(); return 2+r.box+Math.random(); };
+  return pool.slice().sort((a,b)=>score(a)-score(b)).slice(0,n);
+}
+function header(backTo, title){
+  return `<div class="top">${backTo?`<button class="back" onclick="${backTo}">← Retour</button>`:`<div><span class="tag">L2 LLCER · Anglais</span></div>`}
+  <div class="pills"><span class="pill" title="Série de jours">🔥 ${S.streak||0}</span><span class="pill" title="Points">⭐ ${S.xp||0}</span></div></div>${title?`<h2 style="margin-bottom:12px">${title}</h2>`:""}`;
+}
+
+/* ============ HOME ============ */
+function home(){
+  view="home";
+  const doneToday = S.days[today()]||0, goal=S.goal||15;
+  const errs = errorsList().length, due=dueList().length;
+  app.innerHTML = header() + `
+  <div class="card hero">
+    <h1>Unwanted Classes</h1>
+    <div class="sub">African American & Southern Poor in U.S. Literature</div>
+    <div style="display:flex;justify-content:space-between;margin:14px 0 6px;font-size:14px;font-weight:600"><span>Maîtrise globale</span><span>${mastery()}%</span></div>
+    <div class="bar"><i style="width:${mastery()}%"></i></div>
+    <div style="display:flex;justify-content:space-between;margin:12px 0 6px;font-size:14px;font-weight:600"><span>Objectif du jour</span><span>${Math.min(doneToday,goal)}/${goal}</span></div>
+    <div class="bar"><i style="width:${Math.min(100,doneToday/goal*100)}%"></i></div>
+  </div>
+  <div class="grid">
+    <button class="tile" onclick="startQuiz(pick(OBJ,10),'Quiz rapide')"><span class="ic">⚡</span><b>Quiz rapide</b><small>10 questions choisies selon tes points faibles</small></button>
+    <button class="tile" onclick="errorsMode()"><span class="ic">🎯</span><b>Mes erreurs</b><small>${errs?errs+" question"+(errs>1?"s":"")+" à retravailler":"Aucune erreur en attente"}${due?` · ${due} à réviser`:""}</small></button>
+    <button class="tile" onclick="essayList()"><span class="ic">✍️</span><b>Rédaction</b><small>Paragraphes corrigés comme en contrôle</small></button>
+    <button class="tile" onclick="examIntro()"><span class="ic">⏱️</span><b>Examen blanc</b><small>Questions + rédaction, chrono, note /20</small></button>
+    <button class="tile" onclick="flashMode()"><span class="ic">🃏</span><b>Flashcards</b><small>${LEXICON.length} notions & mots du cours</small></button>
+    <button class="tile" onclick="sheetsList()"><span class="ic">📑</span><b>Fiches</b><small>L'essentiel de chaque CM et TD</small></button>
+  </div>
+  <div class="section-title"><h3>Par chapitre</h3><small>${OBJ.length} questions · ${ESSAYS.length} sujets</small></div>
+  ${MODULES.map(m=>{const p=mastery(m.id), n=QUESTIONS.filter(q=>q.m===m.id).length; return `
+    <button class="mod" onclick="moduleView('${m.id}')"><span class="ic">${m.icon}</span>
+    <span class="t"><b>${esc(m.title)}</b><small>${m.tag} · ${n} questions</small><div class="bar" style="margin-top:6px"><i style="width:${p}%"></i></div></span>
+    <span class="pct">${p}%</span></button>`;}).join("")}
+  <div class="card" style="margin-top:18px">
+    <div class="row" style="align-items:center"><div><b>Objectif quotidien</b><div class="small muted">Nombre de questions par jour</div></div>
+    <div class="seg" style="flex:0 0 auto;margin:0">${[10,15,25].map(g=>`<button class="${goal===g?"on":""}" onclick="S.goal=${g};save();home()">${g}</button>`).join("")}</div></div>
+    <p class="small muted" style="margin-top:10px">${AI?'<span class="ai-badge">Claude connecté</span> Corrections et explications personnalisées actives.':IN_CLAUDE?'Connexion à Claude en cours…':'Appli hors-ligne : corrections par grille et corrigés modèles. Pour une correction par Claude, utilise le bouton « Corriger avec Claude » dans une rédaction.'}</p>
+    ${BUILD.startsWith("__")?"":`<p class="small muted">Version du ${BUILD} · ${QUESTIONS.length} questions</p>`}
+  </div>`;
+  window.scrollTo(0,0);
+}
+let view="home";
+
+/* ============ MODULE ============ */
+function moduleView(id){
+  const m=modOf(id), qs=OBJ.filter(q=>q.m===id), es=ESSAYS.filter(q=>q.m===id);
+  app.innerHTML = header("home()") + `
+  <span class="tag">${m.tag}</span><h2 style="margin:6px 0 12px">${m.icon} ${esc(m.title)}</h2>
+  <div class="card"><div style="display:flex;justify-content:space-between;font-weight:600;font-size:14px;margin-bottom:6px"><span>Maîtrise</span><span>${mastery(id)}%</span></div><div class="bar"><i style="width:${mastery(id)}%"></i></div></div>
+  <button class="btn" onclick="startQuiz(shuffle(OBJ.filter(q=>q.m==='${id}')),'${esc(m.title).replace(/'/g,"\\'")}')">▶ Tout le chapitre (${qs.length} questions)</button>
+  <button class="btn sec" onclick="sheetView('${id}')">📑 Lire la fiche</button>
+  ${es.length?`<div class="section-title"><h3>Rédaction</h3></div>`+es.map(e=>essayRow(e)).join(""):""}`;
+  window.scrollTo(0,0);
+}
+function essayRow(e){
+  const best=S.essays[e.id];
+  return `<button class="mod" onclick="essayView('${e.id}')"><span class="ic">✍️</span><span class="t"><b style="font-weight:600;font-size:14px">${esc(e.q.length>110?e.q.slice(0,107)+"…":e.q)}</b><small>${modOf(e.m).title}${best?` · meilleure note : ${best}/20`:""}</small></span></button>`;
+}
+
+/* ============ QUIZ ENGINE ============ */
+let Z=null;
+function startQuiz(list, title, exam){
+  if(!list.length){ toast("Rien à réviser ici pour l'instant 🎉"); return; }
+  Z={ list:shuffle(list).slice(0,list.length), i:0, good:0, title, answered:false, exam:!!exam, answers:[], start:Date.now() };
+  if(!exam) Z.list = list; // keep priority order for smart picks
+  qView();
+}
+function errorsMode(){
+  const l = errorsList().concat(dueList().filter(q=>!errorsList().includes(q)));
+  startQuiz(l.slice(0,15), "Mes erreurs");
+}
+function qView(){
+  const q=Z.list[Z.i], m=modOf(q.m); Z.answered=false; Z.sel=null;
+  let body="";
+  if(q.t==="mcq"){
+    const order = shuffle(q.o.map((t,i)=>i)); Z.order=order;
+    body = order.map(i=>`<button class="opt" data-i="${i}" onclick="answerMcq(${i})">${esc(q.o[i])}</button>`).join("");
+  } else if(q.t==="tf"){
+    body = `<div class="tf"><button class="opt" data-i="1" onclick="answerTf(true)">✔ True</button><button class="opt" data-i="0" onclick="answerTf(false)">✘ False</button></div>`;
+  } else if(q.t==="fill"){
+    body = `<form onsubmit="event.preventDefault();answerFill()"><input type="text" id="fillIn" autocomplete="off" autocapitalize="off" placeholder="Ta réponse…"><button class="btn" type="submit">Valider</button></form>`;
+  }
+  app.innerHTML = header(Z.exam?"quitExam()":"home()") + `
+  <div class="progress-top"><span>${Z.i+1}/${Z.list.length}</span><div class="bar"><i style="width:${(Z.i)/Z.list.length*100}%"></i></div>${Z.exam?`<span id="timer"></span>`:`<span>✓ ${Z.good}</span>`}</div>
+  <span class="tag">${m.icon} ${esc(m.title)}</span>
+  <div class="q">${esc(q.q)}</div>
+  <div id="ans">${body}</div>
+  <div id="fb"></div>`;
+  if(q.t==="fill") setTimeout(()=>{const i=$("#fillIn"); i&&i.focus();},50);
+  window.scrollTo(0,0); tick();
+}
+function lock(){ document.querySelectorAll("#ans .opt, #ans input, #ans button").forEach(b=>b.disabled=true); }
+function answerMcq(i){ if(Z.answered) return; const q=Z.list[Z.i]; const ok=i===q.a;
+  document.querySelectorAll("#ans .opt").forEach(b=>{const k=+b.dataset.i; if(Z.exam){ if(k===i) b.classList.add("sel"); } else { if(k===q.a) b.classList.add("ok"); else if(k===i) b.classList.add("ko"); }});
+  finish(ok, q.o[i]); }
+function answerTf(v){ if(Z.answered) return; const q=Z.list[Z.i]; const ok=v===q.a;
+  document.querySelectorAll("#ans .opt").forEach(b=>{const k=b.dataset.i==="1"; if(Z.exam){ if(k===v) b.classList.add("sel"); } else { if(k===q.a) b.classList.add("ok"); else if(k===v) b.classList.add("ko"); }});
+  finish(ok, v?"True":"False"); }
+function answerFill(){ if(Z.answered) return; const q=Z.list[Z.i]; const v=$("#fillIn").value; if(!v.trim()) return;
+  const n=norm(v); const ok=q.a.some(a=>{const x=norm(a); return n===x || (x.length>=4 && n.includes(x));});
+  const inp=$("#fillIn"); if(!Z.exam){ inp.style.borderColor= ok?"var(--ok)":"var(--ko)"; inp.style.background= ok?"var(--ok-soft)":"var(--ko-soft)"; }
+  finish(ok, v); }
+function rightAnswer(q){ return q.t==="mcq"?q.o[q.a]:q.t==="tf"?(q.a?"True":"False"):q.a[0]; }
+function finish(ok, given){
+  Z.answered=true; lock(); const q=Z.list[Z.i];
+  if(ok) Z.good++;
+  Z.answers.push({q, ok, given});
+  record(q.id, ok);
+  const last = Z.i===Z.list.length-1;
+  if(Z.exam){ $("#fb").innerHTML=`<button class="btn" onclick="next()">${last?"Passer à la rédaction →":"Question suivante →"}</button>`; return; }
+  $("#fb").innerHTML = `
+  <div class="fb ${ok?"ok":"ko"}">
+    <h3>${ok?"✓ Bonne réponse !":"✗ Pas tout à fait"}</h3>
+    ${ok?"":`<p><b>Réponse attendue :</b> ${esc(rightAnswer(q))}</p>`}
+    <p>${esc(q.e)}</p>
+    <div id="simpleBox"></div>
+  </div>
+  ${ok?"":`<button class="btn sec" id="simpleBtn" onclick="showSimple()">🤔 Je ne comprends toujours pas</button>`}
+  <button class="btn" onclick="next()">${last?"Voir mon résultat":"Question suivante →"}</button>`;
+}
+function showSimple(){
+  const q=Z.list[Z.i];
+  $("#simpleBtn").remove();
+  $("#simpleBox").innerHTML = `<div class="simple"><b>💡 En simple :</b> ${esc(q.s)}
+  ${AI?`<div class="chat" id="chat"></div>
+  <form onsubmit="event.preventDefault();askMore()" style="margin-top:8px"><input type="text" id="askIn" placeholder="Pose ta question à Claude (ex : c'est quoi un paradoxe ?)"><button class="btn sec" type="submit">Demander à Claude</button></form>`:""}</div>`;
+}
+let chatHist=[];
+async function askMore(){
+  const inp=$("#askIn"); const v=inp.value.trim(); if(!v) return; inp.value="";
+  const q=Z.list[Z.i]; const chat=$("#chat");
+  chat.insertAdjacentHTML("beforeend",`<div class="bubble me">${esc(v)}</div><div class="bubble ai" id="aiLive"><span class="spin"></span></div>`);
+  const prompt = `Tu es un tuteur bienveillant pour une étudiante française de L2 LLCER Anglais (littérature afro-américaine : Morrison, Sula, Baldwin, Jacobs, Rankine…).
+Question du quiz : "${q.q}"
+Bonne réponse : "${rightAnswer(q)}"
+Explication déjà donnée : "${q.e}"
+Explication simple déjà donnée : "${q.s}"
+L'étudiante demande : "${v}"
+Réponds en français, en 3 à 6 phrases maximum, très simplement, avec un exemple concret ou une astuce mnémotechnique. Garde les termes clés anglais entre guillemets. Pas de markdown.`;
+  try{ const t = await askClaude(prompt,false); $("#aiLive").textContent=t; }
+  catch(e){ $("#aiLive").textContent=aiErr(e); }
+  $("#aiLive").removeAttribute("id");
+}
+function next(){
+  if(Z.i < Z.list.length-1){ Z.i++; qView(); return; }
+  if(Z.exam){ examEssay(); return; }
+  results();
+}
+function results(){
+  const n=Z.list.length, g=Z.good, pct=Math.round(g/n*100);
+  const msg = pct>=90?"Excellent, tu maîtrises ! 🏆":pct>=70?"Très bien, continue comme ça 💪":pct>=50?"C'est en bonne voie, revois tes erreurs 📚":"Pas de panique : relis la fiche puis refais le quiz 🌱";
+  const wrong = Z.answers.filter(a=>!a.ok);
+  app.innerHTML = header("home()") + `
+  <div class="card" style="text-align:center"><div class="muted small">${esc(Z.title)}</div><div class="score">${g}/${n}</div><p>${msg}</p></div>
+  ${wrong.length?`<div class="section-title"><h3>À retenir</h3></div>`+wrong.map(a=>`<div class="card"><p><b>${esc(a.q.q)}</b></p><p class="small" style="color:var(--ko)">Ta réponse : ${esc(a.given)}</p><p class="small" style="color:var(--ok)">Bonne réponse : ${esc(rightAnswer(a.q))}</p><p class="small muted">💡 ${esc(a.q.s)}</p></div>`).join(""):""}
+  ${wrong.length?`<button class="btn" onclick="startQuiz(Z.answers.filter(a=>!a.ok).map(a=>a.q),'Rattrapage')">Refaire mes erreurs</button>`:""}
+  <button class="btn sec" onclick="home()">Retour à l'accueil</button>`;
+  window.scrollTo(0,0);
+}
+
+/* ============ ESSAYS ============ */
+function essayList(){
+  app.innerHTML = header("home()","✍️ Rédaction") + `
+  <p class="muted small" style="margin-bottom:12px">Écris en anglais comme en contrôle. ${AI?"Claude te corrige : fond, méthode et langue, avec une note /20.":"Correction hors-ligne : grille des idées attendues + corrigé modèle."}</p>
+  ${MODULES.map(m=>{const es=ESSAYS.filter(e=>e.m===m.id); return es.length?`<div class="section-title"><h3 style="font-size:15px">${m.icon} ${esc(m.title)}</h3></div>`+es.map(essayRow).join(""):""}).join("")}`;
+  window.scrollTo(0,0);
+}
+const drafts = {};
+let curEssay=null;
+function essayView(id, examMode){
+  const e=QUESTIONS.find(q=>q.id===id); const m=modOf(e.m); curEssay=id;
+  let d=""; try{ d=localStorage.getItem("draft-"+id)||""; }catch(_){}
+  app.innerHTML = header(examMode?"quitExam()":"essayList()") + `
+  ${examMode?`<div class="progress-top"><span>Rédaction finale</span><div class="bar"><i style="width:100%"></i></div><span id="timer"></span></div>`:""}
+  <span class="tag">${m.icon} ${esc(m.title)}</span>
+  <div class="q">${esc(e.q)}</div>
+  ${e.ctx?`<div class="ctx">${esc(e.ctx)}</div>`:""}
+  <details><summary>Conseils de méthode</summary><ul class="clean small">
+    <li>Commence par une phrase qui annonce ton idée (topic sentence).</li>
+    <li>Cite le texte entre guillemets, citations courtes, avec la page ou la ligne.</li>
+    <li>Analyse les mots (sens, connotations, figures de style), puis interprète.</li>
+    <li>Utilise des connecteurs : <i>moreover, however, whereas, thus, ultimately</i>.</li>
+  </ul></details>
+  <textarea id="essay" placeholder="Write your paragraph in English…" oninput="essayInput('${id}')">${esc(d)}</textarea>
+  <div class="wc" id="wc"></div>
+  <button class="btn" id="corrBtn" onclick="correct('${id}',${!!examMode})">${AI?"✨ Faire corriger par Claude":"Corriger ma réponse"}</button>
+  ${(!AI && !examMode && !IN_CLAUDE)?`<button class="btn sec" onclick="sendToClaude('${id}')">✨ Corriger avec Claude (ouvre claude.ai)</button>`:""}
+  ${examMode?"":`<button class="btn ghost" onclick="showModel('${id}')">Voir directement le corrigé modèle</button>`}
+  <div id="corr"></div>`;
+  essayInput(id); window.scrollTo(0,0); tick();
+}
+function essayInput(id){
+  const v=$("#essay").value; const w=(v.trim().match(/\S+/g)||[]).length;
+  $("#wc").textContent = w+" mots" + (w<60?" · vise au moins 80-120 mots":"");
+  try{ localStorage.setItem("draft-"+id, v); }catch(_){}
+}
+function offlineGrade(e, text){
+  const low=text.toLowerCase();
+  const found = e.k.map(k=>({p:k.p, ok:k.w.some(w=>low.includes(w.toLowerCase()))}));
+  const words=(text.trim().match(/\S+/g)||[]).length;
+  const quotes=(text.match(/["“”«»]/g)||[]).length>=2;
+  const hit=found.filter(f=>f.ok).length;
+  let score = Math.round((hit/found.length)*14 + Math.min(4, words/30) + (quotes?2:0));
+  return { found, words, quotes, score:Math.max(0,Math.min(20,score)) };
+}
+function modelBlock(e){ return `<details ${AI?"":"open"}><summary>📘 Corrigé modèle</summary><div class="card" style="margin-top:6px;font-size:15px;line-height:1.6">${esc(e.model)}</div></details>`; }
+function showModel(id){ const e=QUESTIONS.find(q=>q.id===id); $("#corr").innerHTML = modelBlock(e).replace("<details","<details open"); }
+async function correct(id, examMode){
+  const e=QUESTIONS.find(q=>q.id===id); const text=$("#essay").value.trim();
+  if((text.match(/\S+/g)||[]).length<15){ toast("Écris au moins quelques phrases 🙂"); return; }
+  const off = offlineGrade(e,text);
+  const btn=$("#corrBtn"); btn.disabled=true;
+  const offlineHtml = `
+    <div class="card"><div style="display:flex;align-items:center;gap:14px"><div class="score" style="font-size:42px">${off.score}<span style="font-size:20px">/20</span></div><div class="small muted">Note indicative (grille hors-ligne) · ${off.words} mots ${off.quotes?"· citations ✓":"· pense aux citations !"}</div></div></div>
+    <div class="card"><h3 style="margin-bottom:6px">Idées attendues</h3>${off.found.map(f=>`<div class="chk"><span class="d" style="color:${f.ok?"var(--ok)":"var(--ko)"}">${f.ok?"✓":"✗"}</span><span>${esc(f.p)}</span></div>`).join("")}
+    <p class="small muted" style="margin-top:8px">La grille repère les mots-clés : compare aussi avec le corrigé pour juger la qualité de ton analyse.</p></div>
+    ${modelBlock(e)}`;
+  if(!AI){ finishEssay(e, off.score, offlineHtml, examMode); return; }
+  btn.innerHTML=`<span class="spin"></span> Claude corrige ta copie…`;
+  const prompt = `Tu es un correcteur exigeant mais bienveillant d'une licence LLCER Anglais (L2, université française, cours de littérature nord-américaine : « Unwanted Classes: African American and Southern Poor in U.S. Literature »). Corrige ce paragraphe écrit en anglais par une étudiante, comme pour un contrôle.
+
+SUJET : ${e.q}
+${e.ctx?`EXTRAIT : ${e.ctx}\n`:""}IDÉES ATTENDUES (grille) : ${e.k.map(k=>k.p).join(" ; ")}
+CORRIGÉ MODÈLE (référence, ne pas exiger mot pour mot) : ${e.model}
+
+COPIE DE L'ÉTUDIANTE :
+"""${text}"""
+
+Évalue : contenu/connaissances du cours, méthode (phrase d'annonce, citations, analyse, interprétation), qualité de l'anglais.
+Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, de la forme :
+{"note": nombre entier sur 20,
+ "appreciation": "2 phrases en français, encourageantes et honnêtes",
+ "points_forts": ["en français, 1 à 3 éléments"],
+ "a_ameliorer": ["en français, 2 à 4 conseils précis sur le fond et la méthode (idées manquantes, erreurs factuelles à corriger avec la bonne info)"],
+ "erreurs_langue": [{"faux":"extrait exact fautif","correct":"version corrigée","pourquoi":"explication courte en français"}],
+ "version_amelioree": "le paragraphe de l'étudiante réécrit en meilleur anglais académique en gardant ses idées, 150 mots max"}
+Maximum 6 erreurs de langue, les plus importantes. Si la copie contient une erreur sur le cours (date, personnage, auteur), signale-la clairement.`;
+  try{
+    const r = await askClaude(prompt,true);
+    const note = Math.max(0,Math.min(20,Math.round(+r.note||0)));
+    const html = `
+    <div class="card"><div style="display:flex;align-items:center;gap:14px"><div class="score" style="font-size:42px">${note}<span style="font-size:20px">/20</span></div><div><span class="ai-badge">Corrigé par Claude</span><p class="small" style="margin-top:6px">${esc(r.appreciation||"")}</p></div></div></div>
+    ${(r.points_forts||[]).length?`<div class="fb ok"><h3>👍 Points forts</h3><ul class="clean">${r.points_forts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+    ${(r.a_ameliorer||[]).length?`<div class="fb ko"><h3>🛠 À améliorer</h3><ul class="clean">${r.a_ameliorer.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+    ${(r.erreurs_langue||[]).length?`<div class="fb info"><h3>🔤 Anglais</h3><ul class="clean lang">${r.erreurs_langue.map(x=>`<li><s>${esc(x.faux||"")}</s> → <ins>${esc(x.correct||"")}</ins><br><span class="small muted">${esc(x.pourquoi||"")}</span></li>`).join("")}</ul></div>`:""}
+    ${r.version_amelioree?`<details><summary>✨ Ton paragraphe amélioré</summary><div class="card" style="margin-top:6px;font-size:15px;line-height:1.6">${esc(r.version_amelioree)}</div></details>`:""}
+    <div class="card"><h3 style="margin-bottom:6px">Grille des idées attendues</h3>${off.found.map(f=>`<div class="chk"><span class="d" style="color:${f.ok?"var(--ok)":"var(--muted)"}">${f.ok?"✓":"·"}</span><span>${esc(f.p)}</span></div>`).join("")}</div>
+    ${modelBlock(e)}
+    <div class="simple"><b>Une question sur la correction ?</b><div class="chat" id="chat"></div>
+    <form onsubmit="event.preventDefault();askEssay('${id}')" style="margin-top:8px"><input type="text" id="askIn" placeholder="Ex : pourquoi ma phrase d'intro n'est pas bonne ?"><button class="btn sec" type="submit">Demander à Claude</button></form></div>`;
+    finishEssay(e, note, html, examMode, text, r);
+  }catch(err){
+    toast(aiErr(err));
+    finishEssay(e, off.score, `<p class="small muted">${esc(aiErr(err))}</p>`+offlineHtml, examMode);
+  }
+}
+async function sendToClaude(id){
+  const text=$("#essay").value.trim();
+  if(text){ try{ await navigator.clipboard.writeText(text); toast("Texte copié : colle-le dans la page Claude"); }catch(e){} }
+  setTimeout(()=>{ location.href = CLAUDE_URL + "#essay-" + id; }, text?900:0);
+}
+let lastCorr=null;
+function finishEssay(e, score, html, examMode, text, r){
+  lastCorr={text, r};
+  S.essays[e.id]=Math.max(S.essays[e.id]||0, score); S.xp+=score*2; bumpDay(); save();
+  const btn=$("#corrBtn"); if(btn) btn.remove();
+  if(examMode){ Z.essayScore=score; Z.essayHtml=html; examResults(); return; }
+  $("#corr").innerHTML = `<div class="section-title"><h3>Correction</h3></div>`+html+`<button class="btn sec" onclick="essayView('${e.id}')">Réécrire ma copie</button>`;
+  $("#corr").scrollIntoView({behavior:"smooth"});
+}
+async function askEssay(id){
+  const inp=$("#askIn"); const v=inp.value.trim(); if(!v) return; inp.value="";
+  const e=QUESTIONS.find(q=>q.id===id); const chat=$("#chat");
+  chat.insertAdjacentHTML("beforeend",`<div class="bubble me">${esc(v)}</div><div class="bubble ai" id="aiLive"><span class="spin"></span></div>`);
+  const prompt=`Tu es le tuteur d'une étudiante de L2 LLCER Anglais. Sujet : "${e.q}". Sa copie : """${(lastCorr&&lastCorr.text)||""}""". Ta correction : ${JSON.stringify((lastCorr&&lastCorr.r)||{})}.
+Elle demande : "${v}". Réponds en français, simplement, en 3 à 6 phrases, avec un exemple de phrase en anglais si utile. Pas de markdown.`;
+  try{ $("#aiLive").textContent = await askClaude(prompt,false); }catch(err){ $("#aiLive").textContent=aiErr(err); }
+  $("#aiLive").removeAttribute("id");
+}
+
+/* ============ EXAM ============ */
+let timerInt=null;
+function examIntro(){
+  app.innerHTML = header("home()","⏱️ Examen blanc") + `
+  <div class="card"><p>Conditions d'examen : <b>pas de correction pendant l'épreuve</b>.</p>
+  <ul class="clean"><li><b>Partie 1</b> : questions de cours sur tout le programme (10 points)</li>
+  <li><b>Partie 2</b> : un paragraphe argumenté en anglais (10 points)</li></ul>
+  <p class="small muted">Le chrono est indicatif : vise ~1 min par question et 20 min pour la rédaction.</p></div>
+  <div class="seg" id="len">${[10,15,20].map((n,i)=>`<button class="${i===1?"on":""}" onclick="document.querySelectorAll('#len button').forEach(b=>b.classList.remove('on'));this.classList.add('on');examN=${n}">${n} questions</button>`).join("")}</div>
+  <button class="btn" onclick="startExam()">Commencer l'examen</button>`;
+}
+let examN=15;
+function startExam(){
+  const byMod={}; shuffle(OBJ).forEach(q=>{(byMod[q.m]=byMod[q.m]||[]).push(q);});
+  const list=[]; let k=0; const mods=shuffle(Object.keys(byMod));
+  while(list.length<examN){ const m=mods[k%mods.length]; const q=byMod[m].shift(); if(q) list.push(q); k++; if(k>500) break; }
+  startQuiz(list,"Examen blanc",true);
+  Z.essay = shuffle(ESSAYS)[0];
+  clearInterval(timerInt); timerInt=setInterval(tick,1000);
+}
+function tick(){ const t=$("#timer"); if(!t||!Z||!Z.exam) return; const s=Math.floor((Date.now()-Z.start)/1000); t.textContent=`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
+function examEssay(){ essayView(Z.essay.id, true); }
+function quitExam(){ clearInterval(timerInt); Z=null; home(); }
+function examResults(){
+  clearInterval(timerInt);
+  const p1 = Z.good/Z.list.length*10, p2=(Z.essayScore||0)/2, total=Math.round((p1+p2)*2)/2;
+  const mins=Math.round((Date.now()-Z.start)/60000);
+  const wrong=Z.answers.filter(a=>!a.ok);
+  app.innerHTML = header("quitExam()") + `
+  <div class="card" style="text-align:center"><div class="muted small">Examen blanc · ${mins} min</div><div class="score">${total}<span style="font-size:24px">/20</span></div>
+  <p>Questions : <b>${Z.good}/${Z.list.length}</b> (${p1.toFixed(1)}/10) · Rédaction : <b>${p2.toFixed(1)}/10</b></p></div>
+  <div class="section-title"><h3>Partie 1 — corrections</h3></div>
+  ${Z.answers.map(a=>`<div class="card"><p class="small"><b>${a.ok?"✓":"✗"} ${esc(a.q.q)}</b></p>${a.ok?"":`<p class="small" style="color:var(--ko)">Ta réponse : ${esc(a.given)}</p>`}<p class="small" style="color:var(--ok)">Réponse : ${esc(rightAnswer(a.q))}</p>${a.ok?"":`<p class="small muted">${esc(a.q.e)}</p>`}</div>`).join("")}
+  <div class="section-title"><h3>Partie 2 — rédaction</h3></div>
+  <p class="small"><b>${esc(Z.essay.q)}</b></p>
+  ${Z.essayHtml||""}
+  ${wrong.length?`<button class="btn" onclick="startQuiz(Z.answers.filter(a=>!a.ok).map(a=>a.q),'Rattrapage')">Retravailler mes erreurs</button>`:""}
+  <button class="btn sec" onclick="quitExam()">Retour à l'accueil</button>`;
+  window.scrollTo(0,0);
+}
+
+/* ============ FLASHCARDS ============ */
+let F=null;
+function flashMode(){
+  const now=Date.now();
+  const deck = LEXICON.map((c,i)=>({c,i,r:S.flash[i]||{box:0,due:0}})).sort((a,b)=>(a.r.due-b.r.due)||(a.r.box-b.r.box)||Math.random()-.5);
+  F={deck, i:0, known:0}; flashView();
+}
+function flashView(){
+  if(F.i>=F.deck.length || F.i>=20){
+    app.innerHTML=header("home()","🃏 Flashcards")+`<div class="card" style="text-align:center"><div class="score">${F.known}/${F.i}</div><p>cartes connues</p></div><button class="btn" onclick="flashMode()">Nouvelle série</button><button class="btn sec" onclick="home()">Accueil</button>`; return;
+  }
+  const {c}=F.deck[F.i];
+  app.innerHTML = header("home()","🃏 Flashcards") + `
+  <div class="progress-top"><span>${F.i+1}/${Math.min(20,F.deck.length)}</span><div class="bar"><i style="width:${F.i/Math.min(20,F.deck.length)*100}%"></i></div></div>
+  <div class="flash" id="fc" onclick="this.classList.toggle('flip')"><div class="flash-in"><div class="face front">${esc(c[0])}</div><div class="face back">${esc(c[1])}</div></div></div>
+  <p class="small muted" style="text-align:center">Touche la carte pour la retourner</p>
+  <div class="row"><button class="btn sec" onclick="flashAns(false)">🔁 À revoir</button><button class="btn" onclick="flashAns(true)">✓ Je savais</button></div>`;
+}
+function flashAns(ok){
+  const it=F.deck[F.i]; const r=S.flash[it.i]||{box:0,due:0};
+  r.box= ok?Math.min(5,r.box+1):0; r.due=Date.now()+INTERVALS[r.box]; S.flash[it.i]=r;
+  if(ok){F.known++; S.xp+=3;} bumpDay(); save(); F.i++; flashView();
+}
+
+/* ============ SHEETS ============ */
+function sheetsList(){
+  app.innerHTML = header("home()","📑 Fiches de révision") + MODULES.map(m=>`<button class="mod" onclick="sheetView('${m.id}')"><span class="ic">${m.icon}</span><span class="t"><b>${esc(m.title)}</b><small>${m.tag}</small></span><span class="pct">›</span></button>`).join("");
+  window.scrollTo(0,0);
+}
+function sheetView(id){
+  const m=modOf(id);
+  app.innerHTML = header("sheetsList()") + `<span class="tag">${m.tag}</span><h2 style="margin:6px 0 12px">${m.icon} ${esc(m.title)}</h2>
+  <div class="card"><ul class="clean sheet">${(SHEETS[id]||[]).map(x=>`<li>${x}</li>`).join("")}</ul></div>
+  <button class="btn" onclick="startQuiz(shuffle(OBJ.filter(q=>q.m==='${id}')),'${esc(m.title).replace(/'/g,"\\'")}')">Me tester sur ce chapitre</button>`;
+  window.scrollTo(0,0);
+}
+
+function render(){
+  if(document.querySelector(".hero")) home();
+  else if(AI && document.querySelector("#essay") && !document.querySelector("#corr").innerHTML && !(Z&&Z.exam)) essayView(curEssay);
+}
+function route(){
+  const h=(location.hash||"").slice(1);
+  if(h.startsWith("essay-") && QUESTIONS.some(q=>q.id===h.slice(6)&&q.t==="essay")){ essayView(h.slice(6)); if(IN_CLAUDE && !$("#essay").value) setTimeout(()=>toast("Colle ton texte : appui long → Coller"),600); return true; }
+  return false;
+}
+if(!route()) home();
+window.addEventListener("hashchange", route);
+
+/* ============ APPLI INSTALLÉE (PWA) ============ */
+if(!IN_CLAUDE && "serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    reg.addEventListener("updatefound",()=>{
+      const w=reg.installing; if(!w) return;
+      w.addEventListener("statechange",()=>{ if(w.state==="installed" && navigator.serviceWorker.controller) toast("Nouveaux cours disponibles : relance l'appli 🔄"); });
+    });
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>
