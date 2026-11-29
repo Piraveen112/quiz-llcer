@@ -1,6 +1,6 @@
 /* Service worker : appli utilisable hors-ligne + mise à jour automatique.
-   Le build remplace mx1n9ust par la date, ce qui déclenche la mise à jour sur le téléphone. */
-const CACHE = "quiz-llcer-mx1n9ust";
+   Le build remplace mx1ndyh4 par la date, ce qui déclenche la mise à jour sur le téléphone. */
+const CACHE = "quiz-llcer-mx1ndyh4";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable.png"];
 
 self.addEventListener("install", e => {

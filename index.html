@@ -265,7 +265,7 @@ function home(){
     <button class="tile" onclick="flashMode()"><span class="ic">🃏</span><b>Flashcards</b><small>${LEXICON.length} notions & mots du cours</small></button>
     <button class="tile" onclick="sheetsList()"><span class="ic">📑</span><b>Fiches</b><small>L'essentiel de chaque CM et TD</small></button>
     <button class="tile" onclick="summariesList()"><span class="ic">📝</span><b>Résumés de cours</b><small>${SUMMARIES.length?SUMMARIES.length+" cours résumés en détail":"Résumés complets de tes CM enregistrés"}</small></button>
-    ${IN_CLAUDE?"":`<button class="tile" onclick="recorderView()"><span class="ic">🎙️</span><b>Enregistrer un cours</b><small>1 h, 2 h, 3 h… puis résumé complet</small></button>`}
+    ${IN_CLAUDE?"":`<button class="tile" onclick="recorderView()"><span class="ic">🎙️</span><b>Enregistrer / importer</b><small>Enregistre ou importe un audio de cours (1 h, 2 h, 3 h…)</small></button>`}
   </div>
   <div class="section-title"><h3>Par chapitre</h3><small>${OBJ.length} questions · ${ESSAYS.length} sujets</small></div>
   ${MODULES.map(m=>{const p=mastery(m.id), n=QUESTIONS.filter(q=>q.m===m.id).length; return `
@@ -665,10 +665,12 @@ async function recorderView(){
     </div>
     <p class="small muted" style="margin-top:10px">${active?"Garde l'appli ouverte (l'écran reste allumé, tu peux baisser la luminosité). L'audio est sauvegardé toutes les 30 s : rien n'est perdu si le téléphone s'éteint.":"Pose le téléphone près de l'enseignant, micro dégagé. ~15 Mo par heure."}</p>
   </div>
-  ${active?"":`<div class="section-title"><h3>Mes enregistrements</h3><small>${recs.length}</small></div>
+  ${active?"":`<label class="btn sec" style="cursor:pointer">📂 Importer un audio<input type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.aac,.flac,.webm,.amr,.3gp,.mp4" multiple hidden onchange="recImport(this)"></label>
+  <p class="small muted" style="margin:6px 2px 0">Un fichier du dictaphone, de WhatsApp, d'un mail… quelle que soit sa durée (1 h, 2 h, 3 h).</p>
+  <div class="section-title"><h3>Mes enregistrements</h3><small>${recs.length}</small></div>
   ${recs.length?recs.map(r=>`<div class="card">
     <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b>${esc(r.title)}</b><span class="small muted">${fmtT(r.dur||0)}</span></div>
-    <div class="small muted">${new Date(r.date).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})}${r.done?"":" · ⚠ récupéré après interruption"}</div>
+    <div class="small muted">${new Date(r.date).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})}${r.imported?" · 📂 importé":(r.done?"":" · ⚠ récupéré après interruption")}</div>
     <div class="row" style="margin-top:6px"><button class="btn sec" onclick="recShare('${r.id}')">📤 Envoyer au PC</button><button class="btn sec" onclick="recSave('${r.id}')">💾 Télécharger</button></div>
     <div class="row"><button class="btn ghost" onclick="recPlay('${r.id}',this)">▶ Écouter</button><button class="btn ghost" onclick="recDel('${r.id}',this)">🗑 Supprimer</button></div>
   </div>`).join(""):`<p class="muted small">Aucun enregistrement.</p>`}
@@ -734,7 +736,30 @@ function drawWave(){
   loop();
 }
 async function recBlob(id){ const r=(await recsAll()).find(x=>x.id===id); const parts=await recChunks(id); return { r, blob:new Blob(parts,{type:(r.mime||"audio/webm").split(";")[0]}) }; }
-const recName = r => (r.title||"cours").replace(/[^\w\-àâäéèêëîïôöùûüç ]+/gi,"").trim().replace(/\s+/g,"_") + "." + extOf(r.mime||"");
+const recName = r => (r.title||"cours").replace(/[^\w\-àâäéèêëîïôöùûüç ]+/gi,"").trim().replace(/\s+/g,"_") + "." + (r.ext || extOf(r.mime||""));
+function audioDuration(file){
+  return new Promise(ok=>{ const a=document.createElement("audio"); const u=URL.createObjectURL(file); let done=false;
+    const end=v=>{ if(done) return; done=true; URL.revokeObjectURL(u); ok(isFinite(v)&&v>0?Math.round(v*1000):0); };
+    a.preload="metadata"; a.onloadedmetadata=()=>end(a.duration); a.onerror=()=>end(0); setTimeout(()=>end(0),8000); a.src=u; });
+}
+async function recImport(input){
+  const files=[...input.files]; input.value=""; if(!files.length) return;
+  try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
+  let ok=0;
+  for(const f of files){
+    toast(`Import de ${f.name}…`);
+    try{
+      const id="i"+Date.now()+Math.random().toString(36).slice(2,6);
+      const ext=(f.name.match(/\.([a-z0-9]{2,5})$/i)||[])[1];
+      await dbDo("chunks","readwrite",st=>st.put({rid:id,n:0,b:f}));
+      await recPut({ id, title:f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"Audio importé", date:f.lastModified||Date.now(),
+        dur:await audioDuration(f), mime:f.type||"audio/"+(ext||"mpeg"), ext:ext?ext.toLowerCase():"", done:true, imported:true });
+      ok++;
+    }catch(e){ toast(`Impossible d'importer ${f.name} (stockage plein ?)`); }
+  }
+  if(ok) toast(ok>1?`${ok} audios importés ✓`:"Audio importé ✓");
+  recorderView();
+}
 async function recShare(id){
   const {r,blob}=await recBlob(id); const file=new File([blob], recName(r), {type:blob.type});
   if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({ files:[file], title:r.title }); }catch(e){} }
