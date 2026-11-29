@@ -17,5 +17,13 @@ for (const q of D.QUESTIONS) {
   if (!['mcq', 'tf', 'fill', 'essay'].includes(q.t)) errs.push(q.id + ' : type inconnu ' + q.t);
 }
 for (const m of D.MODULES) if (!D.SHEETS[m.id]) errs.push('fiche manquante pour ' + m.id);
+const sums = require('./resumes.js').loadSummaries(path.join(__dirname, '..', 'resumes'));
+const sumIds = new Set();
+for (const s of sums) {
+  if (sumIds.has(s.id)) errs.push('résumé en double : ' + s.id); sumIds.add(s.id);
+  if (!s.m || !mods.has(s.m)) errs.push(`résumé ${s.id} : module "${s.m}" absent de MODULES`);
+  if (s.words < 250) errs.push(`résumé ${s.id} : trop court (${s.words} mots)`);
+  if (!s.outline.length) errs.push(`résumé ${s.id} : aucun titre ## (carte mentale vide)`);
+}
 if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
-console.log(`OK : ${D.MODULES.length} chapitres, ${D.QUESTIONS.length} questions, ${D.LEXICON.length} flashcards.`);
+console.log(`OK : ${D.MODULES.length} chapitres, ${D.QUESTIONS.length} questions, ${D.LEXICON.length} flashcards, ${sums.length} résumés.`);

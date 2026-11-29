@@ -111,6 +111,22 @@ ul.clean{padding-left:18px;margin:6px 0} ul.clean li{margin:4px 0}
 .seg button.on{background:var(--accent);color:#fff}
 @media (prefers-color-scheme:dark){.seg button.on{color:#1a1114}}
 .wc{text-align:right;font-size:12.5px;color:var(--muted);margin-top:4px}
+.rec-card canvas{width:100%;height:70px;display:block;margin:14px 0 4px}
+.rec-time{font-family:Fraunces,Georgia,serif;font-size:40px;font-weight:700;text-align:center;letter-spacing:.02em;margin-bottom:6px}
+.summary{font-size:15.5px;line-height:1.65}
+.summary h2{font-size:20px;margin:22px 0 8px;color:var(--accent)} .summary h2:first-child{margin-top:0}
+.summary h3{font-size:17px;margin:16px 0 6px} .summary h4{font-size:15.5px;margin:12px 0 4px}
+.summary ul,.summary ol{padding-left:20px;margin:6px 0} .summary li{margin:4px 0}
+.summary blockquote{border-left:3px solid var(--gold);margin:10px 0;padding:6px 12px;background:rgba(181,131,42,.07);border-radius:0 10px 10px 0;font-style:italic}
+.summary table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow-x:auto}
+.summary th,.summary td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.summary hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.mm-root{display:inline-block;background:var(--accent);color:#fff;font-family:Fraunces,serif;font-weight:700;border-radius:12px;padding:8px 14px;margin-bottom:8px}
+@media (prefers-color-scheme:dark){.mm-root{color:#1a1114}}
+ul.mm{list-style:none;margin:0;padding-left:16px;border-left:2px solid var(--line)}
+ul.mm li{margin:6px 0;position:relative} ul.mm li::before{content:"";position:absolute;left:-16px;top:13px;width:12px;border-top:2px solid var(--line)}
+ul.mm summary{color:var(--ink);font-weight:600;font-size:14.5px;background:var(--accent-soft);border-radius:8px;padding:4px 10px;display:inline-block}
+ul.mm ul.mm summary{background:transparent;font-weight:500;padding:2px 4px}
 details summary{cursor:pointer;font-weight:600;color:var(--accent);padding:6px 0}
 </style>
 </head>
@@ -1106,9 +1122,10 @@ const QUESTIONS = [
 </script>
 <script>
 /* ============ CONFIG ============ */
+const SUMMARIES = [];
 const CLAUDE_URL = "https://claude.ai/artifact/7Y9xjEyyYa9KRnuAhmJ5cB"; // version avec correction par Claude
 const IN_CLAUDE = /claude\.ai|claudeusercontent/.test(location.hostname) || !!window.claude;
-const BUILD = "06/11/2026 22:32";
+const BUILD = "29/11/2026 10:36";
 
 /* ============ STATE ============ */
 const KEY = "llcer-quiz-v1";
@@ -1233,6 +1250,8 @@ function home(){
     <button class="tile" onclick="examIntro()"><span class="ic">⏱️</span><b>Examen blanc</b><small>Questions + rédaction, chrono, note /20</small></button>
     <button class="tile" onclick="flashMode()"><span class="ic">🃏</span><b>Flashcards</b><small>${LEXICON.length} notions & mots du cours</small></button>
     <button class="tile" onclick="sheetsList()"><span class="ic">📑</span><b>Fiches</b><small>L'essentiel de chaque CM et TD</small></button>
+    <button class="tile" onclick="summariesList()"><span class="ic">📝</span><b>Résumés de cours</b><small>${SUMMARIES.length?SUMMARIES.length+" cours résumés en détail":"Résumés complets de tes CM enregistrés"}</small></button>
+    ${IN_CLAUDE?"":`<button class="tile" onclick="recorderView()"><span class="ic">🎙️</span><b>Enregistrer un cours</b><small>1 h, 2 h, 3 h… puis résumé complet</small></button>`}
   </div>
   <div class="section-title"><h3>Par chapitre</h3><small>${OBJ.length} questions · ${ESSAYS.length} sujets</small></div>
   ${MODULES.map(m=>{const p=mastery(m.id), n=QUESTIONS.filter(q=>q.m===m.id).length; return `
@@ -1562,6 +1581,161 @@ function sheetView(id){
   <div class="card"><ul class="clean sheet">${(SHEETS[id]||[]).map(x=>`<li>${x}</li>`).join("")}</ul></div>
   <button class="btn" onclick="startQuiz(shuffle(OBJ.filter(q=>q.m==='${id}')),'${esc(m.title).replace(/'/g,"\\'")}')">Me tester sur ce chapitre</button>`;
   window.scrollTo(0,0);
+}
+
+/* ============ RÉSUMÉS DE COURS ============ */
+function summariesList(){
+  const list = SUMMARIES.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  app.innerHTML = header("home()","📝 Résumés de cours") + (list.length ? `
+  <input type="text" id="sumSearch" placeholder="Rechercher (auteur, notion, citation…)" oninput="filterSummaries()" style="margin-bottom:12px">
+  <div id="sumList">${list.map(sumRow).join("")}</div>` : `
+  <div class="card"><p><b>Aucun résumé pour l'instant.</b></p>
+  <ol class="clean small"><li>Enregistre ton cours avec <b>🎙️ Enregistrer un cours</b> (ou l'appli dictaphone de ton téléphone).</li>
+  <li>Envoie le fichier audio sur ton PC (Quick Share, Drive, câble…) dans le dossier <b>cours</b>.</li>
+  <li>Double-clique sur <b>METTRE-A-JOUR-L-APPLI.bat</b> : transcription + résumé complet + quiz.</li></ol></div>`);
+  window.scrollTo(0,0);
+}
+function sumRow(s){
+  const m=modOf(s.m);
+  return `<button class="mod" onclick="summaryView('${s.id}')"><span class="ic">${m?m.icon:"📝"}</span><span class="t"><b>${esc(s.title)}</b><small>${[s.date,s.duration,s.words?Math.round(s.words/100)/10+"k mots":""].filter(Boolean).join(" · ")}</small></span><span class="pct">›</span></button>`;
+}
+function filterSummaries(){
+  const v=norm($("#sumSearch").value);
+  $("#sumList").innerHTML = SUMMARIES.filter(s=>!v||norm(s.title+" "+s.text).includes(v)).map(sumRow).join("") || `<p class="muted small">Aucun résultat.</p>`;
+}
+function summaryView(id, tab){
+  const s=SUMMARIES.find(x=>x.id===id); if(!s) return summariesList();
+  tab = tab || "resume";
+  const m=modOf(s.m);
+  const qs = m ? OBJ.filter(q=>q.m===s.m) : [];
+  const tree = n => n.length ? `<ul class="mm">${n.map(x=>`<li><details open><summary>${esc(x.t)}</summary>${tree(x.c||[])}</details></li>`).join("")}</ul>` : "";
+  app.innerHTML = header("summariesList()") + `
+  <span class="tag">${m?m.icon+" "+esc(m.title):"Cours"}</span>
+  <h2 style="margin:6px 0 4px">${esc(s.title)}</h2>
+  <p class="small muted">${[s.date,s.duration,s.words?s.words+" mots":""].filter(Boolean).join(" · ")}</p>
+  <div class="seg">${[["resume","Résumé"],["carte","Carte mentale"],["quiz","Quiz"]].map(([k,l])=>`<button class="${tab===k?"on":""}" onclick="summaryView('${id}','${k}')">${l}</button>`).join("")}</div>
+  ${tab==="resume"?`<div class="card summary">${s.html}</div>`:""}
+  ${tab==="carte"?`<div class="card"><div class="mm-root">${esc(s.title)}</div>${tree(s.outline)}</div>`:""}
+  ${tab==="quiz"?(qs.length?`<div class="card"><p>${qs.length} questions sur ce cours.</p></div><button class="btn" onclick="startQuiz(shuffle(OBJ.filter(q=>q.m==='${s.m}')),'${esc(s.title).replace(/'/g,"\\'")}')">▶ Lancer le quiz</button>${SHEETS[s.m]?`<button class="btn sec" onclick="sheetView('${s.m}')">📑 Fiche express</button>`:""}`:`<p class="muted">Pas encore de quiz pour ce cours.</p>`):""}`;
+  window.scrollTo(0,0);
+}
+
+/* ============ ENREGISTREUR DE COURS ============ */
+const REC = { rec:null, stream:null, ctx:null, an:null, raf:0, start:0, elapsed:0, paused:false, id:null, wake:null, seq:0, tick:0 };
+function idb(){ return new Promise((ok,ko)=>{ const r=indexedDB.open("quiz-llcer-audio",1);
+  r.onupgradeneeded=()=>{ const d=r.result; d.createObjectStore("recs",{keyPath:"id"}); d.createObjectStore("chunks",{keyPath:["rid","n"]}); };
+  r.onsuccess=()=>ok(r.result); r.onerror=()=>ko(r.error); }); }
+async function dbDo(store, mode, fn){ const d=await idb(); return new Promise((ok,ko)=>{ const t=d.transaction(store,mode); const res=fn(t.objectStore(store)); t.oncomplete=()=>ok(res&&res.result!==undefined?res.result:res); t.onerror=()=>ko(t.error); }); }
+const recsAll = () => dbDo("recs","readonly",s=>s.getAll());
+const recPut = r => dbDo("recs","readwrite",s=>s.put(r));
+async function recChunks(rid){ const d=await idb(); return new Promise((ok,ko)=>{ const out=[]; const t=d.transaction("chunks","readonly");
+  t.objectStore("chunks").openCursor(IDBKeyRange.bound([rid,0],[rid,Infinity])).onsuccess=e=>{ const c=e.target.result; if(c){ out.push(c.value.b); c.continue(); } };
+  t.oncomplete=()=>ok(out); t.onerror=()=>ko(t.error); }); }
+async function recDelete(rid){ await dbDo("chunks","readwrite",s=>s.delete(IDBKeyRange.bound([rid,0],[rid,Infinity]))); await dbDo("recs","readwrite",s=>s.delete(rid)); }
+const fmtT = ms => { const s=Math.floor(ms/1000); return `${String(Math.floor(s/3600)).padStart(2,"0")}:${String(Math.floor(s/60)%60).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`; };
+function pickMime(){ for(const t of ["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/webm"]) if(window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t; return ""; }
+const extOf = mime => mime.includes("mp4")?"m4a":mime.includes("ogg")?"ogg":"webm";
+
+async function recorderView(){
+  let recs=[]; try{ recs=(await recsAll()).sort((a,b)=>b.date-a.date); }catch(e){}
+  const active = REC.rec && REC.rec.state!=="inactive";
+  app.innerHTML = header(active?"":"home()","🎙️ Enregistrer un cours") + `
+  <div class="card rec-card">
+    <input type="text" id="recTitle" placeholder="Titre (ex : CM8 — Sula, postlude)" value="${esc(REC.title||"")}" ${active?"disabled":""}>
+    <canvas id="wave" height="70"></canvas>
+    <div class="rec-time" id="recTime">${fmtT(REC.elapsed)}</div>
+    <div class="row">${active?`
+      <button class="btn sec" onclick="recPause()">${REC.paused?"▶ Reprendre":"⏸ Pause"}</button>
+      <button class="btn" onclick="recStop()">■ Terminer</button>`:`
+      <button class="btn" onclick="recStart()">● Démarrer l'enregistrement</button>`}
+    </div>
+    <p class="small muted" style="margin-top:10px">${active?"Garde l'appli ouverte (l'écran reste allumé, tu peux baisser la luminosité). L'audio est sauvegardé toutes les 30 s : rien n'est perdu si le téléphone s'éteint.":"Pose le téléphone près de l'enseignant, micro dégagé. ~15 Mo par heure."}</p>
+  </div>
+  ${active?"":`<div class="section-title"><h3>Mes enregistrements</h3><small>${recs.length}</small></div>
+  ${recs.length?recs.map(r=>`<div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b>${esc(r.title)}</b><span class="small muted">${fmtT(r.dur||0)}</span></div>
+    <div class="small muted">${new Date(r.date).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})}${r.done?"":" · ⚠ récupéré après interruption"}</div>
+    <div class="row" style="margin-top:6px"><button class="btn sec" onclick="recShare('${r.id}')">📤 Envoyer au PC</button><button class="btn sec" onclick="recSave('${r.id}')">💾 Télécharger</button></div>
+    <div class="row"><button class="btn ghost" onclick="recPlay('${r.id}',this)">▶ Écouter</button><button class="btn ghost" onclick="recDel('${r.id}',this)">🗑 Supprimer</button></div>
+  </div>`).join(""):`<p class="muted small">Aucun enregistrement.</p>`}
+  <details class="card"><summary>Comment obtenir le résumé complet ?</summary><ol class="clean small">
+    <li>Appuie sur <b>📤 Envoyer au PC</b> : Quick Share, Google Drive, Gmail… (ou <b>💾 Télécharger</b> puis câble USB).</li>
+    <li>Mets le fichier audio dans le dossier <b>Quiz LLCER\\cours</b> du PC.</li>
+    <li>Double-clique sur <b>METTRE-A-JOUR-L-APPLI.bat</b>. Transcription + résumé complet + carte mentale + quiz (≈ 10-20 min pour 3 h).</li>
+    <li>Rouvre l'appli : le cours apparaît dans <b>📝 Résumés de cours</b>.</li></ol>
+    <p class="small muted">Pense à demander l'accord de l'enseignant avant d'enregistrer.</p></details>`}`;
+  if(active) drawWave(); window.scrollTo(0,0);
+}
+async function recStart(){
+  const mime=pickMime();
+  if(!navigator.mediaDevices || !window.MediaRecorder){ toast("Enregistrement non supporté ici : ouvre l'appli installée dans Chrome"); return; }
+  try{ REC.stream = await navigator.mediaDevices.getUserMedia({ audio:{ channelCount:1, echoCancellation:false, noiseSuppression:false, autoGainControl:true } }); }
+  catch(e){ toast("Micro refusé : autorise le micro pour cette appli"); return; }
+  try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
+  REC.title = ($("#recTitle").value.trim()) || ("Cours du "+new Date().toLocaleDateString("fr-FR"));
+  REC.id = "r"+Date.now(); REC.seq=0; REC.elapsed=0; REC.paused=false; REC.start=Date.now();
+  REC.mime = mime || "audio/webm";
+  await recPut({ id:REC.id, title:REC.title, date:Date.now(), dur:0, mime:REC.mime, done:false });
+  REC.rec = new MediaRecorder(REC.stream, mime?{ mimeType:mime, audioBitsPerSecond:32000 }:{});
+  REC.pending = Promise.resolve(); REC.date = Date.now();
+  const meta = done => ({ id:REC.id, title:REC.title, date:REC.date, dur:recElapsed(), mime:REC.mime, done });
+  REC.rec.ondataavailable = e => { if(e.data && e.data.size){ const n=REC.seq++, b=e.data;
+    REC.pending = REC.pending.then(()=>dbDo("chunks","readwrite",s=>s.put({rid:REC.id,n,b}))).then(()=>recPut(meta(false))).catch(()=>toast("Stockage plein ?")); } };
+  REC.rec.onstop = () => { REC.pending = REC.pending.then(()=>recPut(meta(true))).then(()=>{ recCleanup(); toast("Enregistrement sauvegardé ✓"); recorderView(); }); };
+  REC.rec.start(30000);
+  try{ REC.wake = await navigator.wakeLock.request("screen"); }catch(e){}
+  document.addEventListener("visibilitychange", reWake);
+  REC.ctx = new (window.AudioContext||window.webkitAudioContext)(); REC.an = REC.ctx.createAnalyser(); REC.an.fftSize=512;
+  REC.ctx.createMediaStreamSource(REC.stream).connect(REC.an);
+  REC.tick = setInterval(()=>{ const t=$("#recTime"); if(t) t.textContent=fmtT(recElapsed()); }, 500);
+  window.onbeforeunload = () => "Enregistrement en cours";
+  recorderView();
+}
+function recElapsed(){ return REC.elapsed + (REC.paused||!REC.rec||REC.rec.state==="inactive" ? 0 : Date.now()-REC.start); }
+async function reWake(){ if(document.visibilityState==="visible" && REC.rec && REC.rec.state!=="inactive"){ try{ REC.wake = await navigator.wakeLock.request("screen"); }catch(e){} } }
+function recPause(){
+  if(!REC.rec) return;
+  if(REC.paused){ REC.rec.resume(); REC.start=Date.now(); REC.paused=false; }
+  else { REC.rec.pause(); REC.elapsed += Date.now()-REC.start; REC.paused=true; }
+  recorderView();
+}
+function recStop(){ if(!REC.rec) return; if(!REC.paused){ REC.elapsed += Date.now()-REC.start; REC.paused=true; } REC.rec.stop(); }
+function recCleanup(){
+  clearInterval(REC.tick); cancelAnimationFrame(REC.raf);
+  try{ REC.stream.getTracks().forEach(t=>t.stop()); }catch(e){}
+  try{ REC.ctx.close(); }catch(e){}
+  try{ REC.wake && REC.wake.release(); }catch(e){}
+  document.removeEventListener("visibilitychange", reWake);
+  window.onbeforeunload=null; REC.rec=null; REC.title=""; REC.elapsed=0;
+}
+function drawWave(){
+  const c=$("#wave"); if(!c||!REC.an) return; const g=c.getContext("2d"); c.width=c.clientWidth*2;
+  const data=new Uint8Array(REC.an.fftSize); const col=getComputedStyle(document.body).getPropertyValue("--accent")||"#7a2e3a";
+  const bars=[];
+  const loop=()=>{ REC.an.getByteTimeDomainData(data); let peak=0; for(const v of data) peak=Math.max(peak,Math.abs(v-128));
+    bars.push(REC.paused?2:Math.max(3,peak/128*c.height*1.6)); const max=Math.floor(c.width/8); while(bars.length>max) bars.shift();
+    g.clearRect(0,0,c.width,c.height); g.fillStyle=col.trim();
+    bars.forEach((h,i)=>{ g.fillRect(i*8, (c.height-h)/2, 4, h); });
+    REC.raf=requestAnimationFrame(loop); };
+  loop();
+}
+async function recBlob(id){ const r=(await recsAll()).find(x=>x.id===id); const parts=await recChunks(id); return { r, blob:new Blob(parts,{type:(r.mime||"audio/webm").split(";")[0]}) }; }
+const recName = r => (r.title||"cours").replace(/[^\w\-àâäéèêëîïôöùûüç ]+/gi,"").trim().replace(/\s+/g,"_") + "." + extOf(r.mime||"");
+async function recShare(id){
+  const {r,blob}=await recBlob(id); const file=new File([blob], recName(r), {type:blob.type});
+  if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({ files:[file], title:r.title }); }catch(e){} }
+  else recSave(id);
+}
+async function recSave(id){
+  const {r,blob}=await recBlob(id); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=recName(r);
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+async function recPlay(id, btn){
+  const {blob}=await recBlob(id); const au=document.createElement("audio"); au.controls=true; au.src=URL.createObjectURL(blob); au.style.width="100%";
+  btn.closest(".card").appendChild(au); au.play().catch(()=>{}); btn.remove();
+}
+async function recDel(id, b){ if(b.dataset.c!=="1"){ b.dataset.c="1"; b.textContent="Confirmer la suppression ?"; return; }
+  await recDelete(id); recorderView();
 }
 
 function render(){

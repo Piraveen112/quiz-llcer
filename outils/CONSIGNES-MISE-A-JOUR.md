@@ -30,6 +30,47 @@ Keep everything that exists. Add, never delete. Follow exactly the existing form
   - Only use facts that are in the course files or are certain. Never invent page numbers or quotations.
 - Use straight double quotes for JS strings and typographic quotes “ ” « » ’ inside them. No unescaped `"` inside strings.
 
+## 2 bis. LECTURE RECORDINGS → a COMPLETE summary (most important part)
+For every "LECTURE RECORDING" line, read the WHOLE transcript file (it can be 10,000–40,000 words: read it in
+successive chunks with offset/limit until the end — never stop early, never summarize from the beginning only).
+The transcript is raw speech-to-text: fix obvious recognition errors in names and titles (Morrison, Sula, Shadrack,
+Rankine, O'Connor, Baldwin…), ignore small talk and logistics (except exam/homework information, which you keep).
+
+Then write `resumes/<id>.md` — a COMPLETE, DETAILED course summary, NOT a short abstract. The student must be able to
+revise the lecture from it alone, without the recording. Rules:
+- Length scales with the lecture: about **1,500 to 2,500 words per hour of lecture** (a 3-hour lecture ≈ 5,000–7,000
+  words). Never compress the whole lecture into a few bullet points. If the lecturer spent 20 minutes on something,
+  the summary gives it a real section.
+- Follow the lecture's own order and structure. Write in **French**, keeping every English quotation, title,
+  key term and concept in English (as the exam is in English), with a French explanation when useful.
+- Front matter first, exactly:
+  ```
+  ---
+  id: <short-slug, e.g. cm8-sula-postlude>
+  title: <CM/TD number if known> — <topic>
+  module: <the module id these questions go into, e.g. m9 or a new m14>
+  date: <recording date YYYY-MM-DD>
+  duration: <duration, e.g. 2 h 05>
+  ---
+  ```
+- Then these sections, as Markdown (`##` for parts, `###` for sub-parts, `####` if needed, lists, `**bold**`,
+  `> quotations`, tables):
+  1. `## Vue d'ensemble` — the topic, the problem/question of the lecture, where it fits in the semester, the plan.
+  2. One `##` section per part of the lecture, in order, with `###` sub-parts. In each: every idea and argument
+     developed, every author / work / character / date / historical fact mentioned, the definitions of notions,
+     the passages read or analysed and HOW the lecturer analysed them (devices, interpretations), examples, links made
+     with other works of the course, and quotations (exact words when they are in the transcript).
+  3. `## Ce que l'enseignant(e) a souligné` — points repeated or stressed, "this is important", warnings, methodology advice.
+  4. `## Notions et vocabulaire` — a table: term | définition | exemple dans le cours.
+  5. `## Citations à retenir` — the key quotations with who/where and what they show.
+  6. `## Infos pratiques` — exam, homework, readings for next time (only if mentioned).
+  7. `## Pour l'examen` — likely essay questions/topics on this lecture and the arguments + quotations to use.
+- The `##`/`###` headings become the mind map in the app: make them short and meaningful (not "Partie 1").
+- Never invent content that is not in the transcript or the course files. If a passage is inaudible, say so briefly.
+- Also, from the same lecture, add to `data.js` (step 2): the module (or enrich an existing one), its fiche (SHEETS),
+  12–20 questions, 1–2 essays, and new LEXICON terms. Use `module:` in the front matter = that module id.
+- Check your summary with `node outils/resumes.js` (it prints the word count and number of parts).
+
 ## 3. Validate and build
 Run `node outils/verifier.js` (checks syntax, duplicate ids, answer indexes). Fix any error, then run `node build.js`.
 

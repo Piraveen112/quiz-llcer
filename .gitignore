@@ -5,3 +5,6 @@ outils/_sauvegardes/
 outils/journal.txt
 .claude/
 __pycache__/
+# Transcriptions des cours enregistres (restent sur l'ordinateur)
+transcriptions/
+outils/modele-whisper/
