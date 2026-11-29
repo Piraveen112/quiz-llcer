@@ -1133,7 +1133,7 @@ const QUESTIONS = [
 const SUMMARIES = [];
 const CLAUDE_URL = "https://claude.ai/artifact/F26QN5tTdQ9VrMYtfmSHx3"; // version avec correction par Claude
 const IN_CLAUDE = /claude\.ai|claudeusercontent/.test(location.hostname) || !!window.claude;
-const BUILD = "29/11/2026 10:52";
+const BUILD = "29/11/2026 10:59";
 
 /* ============ STATE ============ */
 const KEY = "llcer-quiz-v1";
@@ -1767,6 +1767,10 @@ function summaryNewView(){
     <label class="btn ghost" style="cursor:pointer">📂 ou choisir un fichier .txt<input type="file" accept=".txt,text/plain" hidden onchange="sumFile(this)"></label>
     <button class="btn" id="sumGo" onclick="summaryGenerate()">✨ Générer le résumé complet</button>
   </div>
+  <details class="card"><summary>🎧 Tu as un fichier audio ?</summary>
+    <p class="small">Cette page Claude ne lit que du texte : Claude ne sait pas écouter un audio. L'import d'audio se trouve dans <b>l'appli installée</b> (icône L2 LLCER, ou <a href="https://piraveen112.github.io/quiz-llcer/">piraveen112.github.io/quiz-llcer</a>) → tuile <b>🎙️ Enregistrer / importer</b> → <b>📂 Importer un audio</b>.</p>
+    <p class="small">Ensuite, pour avoir le texte gratuitement : envoie l'audio sur ton PC (dossier <b>cours</b> + double-clic sur <b>METTRE-A-JOUR-L-APPLI.bat</b>). Pour un CM à venir, utilise plutôt <b>🗣️ Transcrire en direct</b> pendant le cours.</p>
+  </details>
   <div id="sumProgress"></div>`;
   const m=(draft.match(/^# (.+)$/m)||[])[1]; if(m) $("#sumTitle").value=m;
   sumCount(); window.scrollTo(0,0);
