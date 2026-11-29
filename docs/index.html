@@ -127,6 +127,14 @@ ul.mm{list-style:none;margin:0;padding-left:16px;border-left:2px solid var(--lin
 ul.mm li{margin:6px 0;position:relative} ul.mm li::before{content:"";position:absolute;left:-16px;top:13px;width:12px;border-top:2px solid var(--line)}
 ul.mm summary{color:var(--ink);font-weight:600;font-size:14.5px;background:var(--accent-soft);border-radius:8px;padding:4px 10px;display:inline-block}
 ul.mm ul.mm summary{background:transparent;font-weight:500;padding:2px 4px}
+.transcript{max-height:55vh;overflow-y:auto;font-size:15px;line-height:1.55}
+.tl{padding:6px 0;border-bottom:1px solid var(--line)} .tl:last-child{border:0}
+.tl span{display:block;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl.interim{color:var(--muted);font-style:italic;border:0}
+.rec-dot{flex:0 0 12px;height:12px;border-radius:50%;background:var(--ko);animation:pulse 1.2s infinite} .rec-dot.off{background:var(--muted);animation:none}
+@keyframes pulse{50%{opacity:.3}}
+.sel{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.live-out{white-space:pre-wrap;max-height:120px;overflow:hidden;margin-bottom:4px}
 details summary{cursor:pointer;font-weight:600;color:var(--accent);padding:6px 0}
 </style>
 </head>
@@ -1123,9 +1131,9 @@ const QUESTIONS = [
 <script>
 /* ============ CONFIG ============ */
 const SUMMARIES = [];
-const CLAUDE_URL = "https://claude.ai/artifact/7Y9xjEyyYa9KRnuAhmJ5cB"; // version avec correction par Claude
+const CLAUDE_URL = "https://claude.ai/artifact/F26QN5tTdQ9VrMYtfmSHx3"; // version avec correction par Claude
 const IN_CLAUDE = /claude\.ai|claudeusercontent/.test(location.hostname) || !!window.claude;
-const BUILD = "29/11/2026 10:39";
+const BUILD = "29/11/2026 10:52";
 
 /* ============ STATE ============ */
 const KEY = "llcer-quiz-v1";
@@ -1165,7 +1173,7 @@ let AI=null, DB=null, USER=null, dbDoc=null;
     DB = await window.claude.use("db"); USER = await window.claude.use("user");
     if(DB && USER){
       const id = await USER.id();
-      if(id){ dbDoc = DB.collection("data/users/"+id).doc("progress"); await syncDown(); }
+      if(id){ UID=id; dbDoc = DB.collection("data/users/"+id).doc("progress"); await syncDown(); await loadUserSums(); }
     }
   }catch(e){ dbDoc=null; }
   render();
@@ -1250,7 +1258,8 @@ function home(){
     <button class="tile" onclick="examIntro()"><span class="ic">⏱️</span><b>Examen blanc</b><small>Questions + rédaction, chrono, note /20</small></button>
     <button class="tile" onclick="flashMode()"><span class="ic">🃏</span><b>Flashcards</b><small>${LEXICON.length} notions & mots du cours</small></button>
     <button class="tile" onclick="sheetsList()"><span class="ic">📑</span><b>Fiches</b><small>L'essentiel de chaque CM et TD</small></button>
-    <button class="tile" onclick="summariesList()"><span class="ic">📝</span><b>Résumés de cours</b><small>${SUMMARIES.length?SUMMARIES.length+" cours résumés en détail":"Résumés complets de tes CM enregistrés"}</small></button>
+    <button class="tile" onclick="summariesList()"><span class="ic">📝</span><b>Résumés de cours</b><small>${(SUMMARIES.length+USER_SUMS.length)?(SUMMARIES.length+USER_SUMS.length)+" cours résumés en détail":"Résumés complets de tes CM"}</small></button>
+    ${IN_CLAUDE?`<button class="tile" onclick="summaryNewView()"><span class="ic">✨</span><b>Résumé complet</b><small>Colle une transcription : Claude rédige tout</small></button>`:`<button class="tile" onclick="liveView()"><span class="ic">🗣️</span><b>Transcrire en direct</b><small>Le cours s'écrit pendant que le prof parle (gratuit)</small></button>`}
     ${IN_CLAUDE?"":`<button class="tile" onclick="recorderView()"><span class="ic">🎙️</span><b>Enregistrer / importer</b><small>Enregistre ou importe un audio de cours (1 h, 2 h, 3 h…)</small></button>`}
   </div>
   <div class="section-title"><h3>Par chapitre</h3><small>${OBJ.length} questions · ${ESSAYS.length} sujets</small></div>
@@ -1297,7 +1306,7 @@ function errorsMode(){
   startQuiz(l.slice(0,15), "Mes erreurs");
 }
 function qView(){
-  const q=Z.list[Z.i], m=modOf(q.m); Z.answered=false; Z.sel=null;
+  const q=Z.list[Z.i], m=modOf(q.m)||{icon:"📝",title:"Cours enregistré"}; Z.answered=false; Z.sel=null;
   let body="";
   if(q.t==="mcq"){
     const order = shuffle(q.o.map((t,i)=>i)); Z.order=order;
@@ -1583,9 +1592,279 @@ function sheetView(id){
   window.scrollTo(0,0);
 }
 
+/* ============ MARKDOWN → HTML (résumés) ============ */
+function mdRender(md){
+  const escH = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const inl = s => escH(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g,"$1<i>$2</i>");
+  const out=[], outline=[]; let para=[], list=null, quote=[], table=[]; const node={2:null,3:null};
+  const fP=()=>{ if(para.length){ out.push("<p>"+inl(para.join(" "))+"</p>"); para=[]; } };
+  const fQ=()=>{ if(quote.length){ out.push("<blockquote>"+inl(quote.join(" "))+"</blockquote>"); quote=[]; } };
+  const fT=()=>{ if(!table.length) return; const rows=table.filter(r=>!/^\|?\s*:?-{2,}/.test(r)).map(r=>r.replace(/^\||\|$/g,"").split("|").map(c=>inl(c.trim())));
+    out.push("<table>"+rows.map((r,i)=>"<tr>"+r.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join("")+"</tr>").join("")+"</table>"); table=[]; };
+  const fL=()=>{ if(!list) return;
+    const build=items=>{ let h="",i=0; while(i<items.length){ const it=items[i], kids=[]; let j=i+1; while(j<items.length&&items[j].d>it.d){ kids.push(items[j]); j++; } h+="<li>"+inl(it.t)+(kids.length?wrap(kids):"")+"</li>"; i=j; } return h; };
+    const wrap=items=>{ const tg=items[0].o?"ol":"ul"; return `<${tg}>`+build(items)+`</${tg}>`; };
+    out.push(wrap(list)); list=null; };
+  const fA=()=>{ fP(); fQ(); fT(); fL(); };
+  for(const raw of md.replace(/\r/g,"").split("\n")){
+    const line=raw.replace(/\s+$/,""); let m;
+    if(!line.trim()){ fA(); continue; }
+    if((m=line.match(/^(#{1,4})\s+(.*)$/))){ fA(); const lvl=Math.max(2,m[1].length); out.push(`<h${lvl}>${inl(m[2])}</h${lvl}>`);
+      const n={t:m[2].replace(/[*_`]/g,""),c:[]};
+      if(lvl===2){ outline.push(n); node[2]=n; node[3]=null; } else if(lvl===3){ (node[2]?node[2].c:outline).push(n); node[3]=n; } else (node[3]||node[2]||{c:outline}).c.push(n);
+      continue; }
+    if(/^(-{3,}|\*{3,})$/.test(line.trim())){ fA(); out.push("<hr>"); continue; }
+    if((m=line.match(/^>\s?(.*)$/))){ fP(); fL(); fT(); quote.push(m[1]); continue; }
+    if(/^\s*\|.*\|\s*$/.test(line)){ fP(); fL(); fQ(); table.push(line.trim()); continue; }
+    if((m=line.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/))){ fP(); fQ(); fT(); (list=list||[]).push({d:Math.floor(m[1].replace(/\t/g,"  ").length/2),o:/\d/.test(m[2]),t:m[3]}); continue; }
+    if(list && /^\s{2,}\S/.test(raw)){ list[list.length-1].t+=" "+line.trim(); continue; }
+    fQ(); fL(); fT(); para.push(line.trim());
+  }
+  fA(); return { html:out.join("\n"), outline };
+}
+
+/* ============ TRANSCRIPTION EN DIRECT (téléphone, gratuit) ============ */
+const LIVE = { rec:null, on:false, paused:false, id:null, title:"", lines:[], start:0, elapsed:0, interim:"", wake:null, saveT:0, tick:0, lang:"en-GB", lastErr:"" };
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const liveElapsed = () => LIVE.elapsed + (LIVE.on && !LIVE.paused ? Date.now()-LIVE.start : 0);
+const liveText = lines => lines.map(l=>`[${fmtT(l.t)}] ${l.s}`).join("\n");
+const wordsOf = s => (s.match(/\S+/g)||[]).length;
+
+async function liveView(){
+  let trs=[]; try{ trs=(await recsAll()).filter(r=>r.kind==="transcript").sort((a,b)=>b.date-a.date); }catch(e){}
+  const on=LIVE.on;
+  app.innerHTML = header(on?"":"home()","🗣️ Transcrire en direct") + (!SR ? `
+  <div class="card"><p><b>La transcription en direct n'est pas disponible ici.</b></p><p class="small muted">Ouvre l'appli installée avec <b>Chrome</b> sur ton téléphone Android.</p></div>` : `
+  <div class="card">
+    ${on?`<div class="row" style="align-items:center"><b style="flex:3">${esc(LIVE.title)}</b><span class="rec-dot ${LIVE.paused?"off":""}"></span></div>`:`
+    <input type="text" id="liveTitle" placeholder="Titre (ex : CM9 — Flannery O'Connor)">
+    <div class="seg" id="liveLang">${[["en-GB","Anglais (UK)"],["en-US","Anglais (US)"],["fr-FR","Français"]].map(([k,l])=>`<button class="${LIVE.lang===k?"on":""}" onclick="LIVE.lang='${k}';document.querySelectorAll('#liveLang button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${l}</button>`).join("")}</div>`}
+    <div class="rec-time" id="liveTime">${fmtT(liveElapsed())}</div>
+    <div class="row">${on?`
+      <button class="btn sec" onclick="livePause()">${LIVE.paused?"▶ Reprendre":"⏸ Pause"}</button>
+      <button class="btn" onclick="liveStop()">■ Terminer</button>`:`
+      <button class="btn" onclick="liveStart()">● Démarrer la transcription</button>`}</div>
+    <p class="small muted" style="margin-top:10px">${on?"Garde l'appli ouverte (l'écran reste allumé). Le texte est sauvegardé en continu.":"Gratuit, il faut internet. Pose le téléphone près de l'enseignant·e. Choisis la langue du cours."}</p>
+  </div>
+  ${on?`<div class="card transcript" id="liveBox">${LIVE.lines.slice(-200).map(l=>`<div class="tl"><span>${fmtT(l.t)}</span>${esc(l.s)}</div>`).join("")}<div class="tl interim" id="liveInterim">${esc(LIVE.interim)}</div></div>
+  <p class="small muted" style="text-align:center">${LIVE.lines.length} phrases · ${wordsOf(LIVE.lines.map(l=>l.s).join(" "))} mots</p>`:`
+  <div class="section-title"><h3>Mes transcriptions</h3><small>${trs.length}</small></div>
+  ${trs.length?trs.map(r=>`<div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b>${esc(r.title)}</b><span class="small muted">${fmtT(r.dur||0)}</span></div>
+    <div class="small muted">${new Date(r.date).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})} · ${wordsOf(r.text||"")} mots${r.done?"":" · ⚠ récupérée après interruption"}</div>
+    <button class="btn" onclick="sendToSummary('${r.id}')">✨ Résumé complet avec Claude</button>
+    <div class="row"><button class="btn sec" onclick="trView('${r.id}')">👁 Lire</button><button class="btn sec" onclick="trCopy('${r.id}')">📋 Copier</button><button class="btn sec" onclick="trSave('${r.id}')">💾 .txt</button></div>
+    <button class="btn ghost" onclick="trDel('${r.id}',this)">🗑 Supprimer</button>
+  </div>`).join(""):`<p class="muted small">Aucune transcription pour l'instant.</p>`}`}`);
+  if(on){ const b=$("#liveBox"); if(b) b.scrollTop=b.scrollHeight; }
+  window.scrollTo(0, on ? document.body.scrollHeight : 0);
+}
+function liveMakeRec(){
+  const r=new SR(); r.lang=LIVE.lang; r.continuous=true; r.interimResults=true; r.maxAlternatives=1;
+  r.onresult = e => {
+    let interim="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const res=e.results[i], t=res[0].transcript.trim();
+      if(res.isFinal){ if(t){ LIVE.lines.push({t:liveElapsed(), s:t.charAt(0).toUpperCase()+t.slice(1)}); liveAppend(LIVE.lines[LIVE.lines.length-1]); } }
+      else interim+=t+" ";
+    }
+    LIVE.interim=interim.trim(); const el=$("#liveInterim"); if(el) el.textContent=LIVE.interim;
+  };
+  r.onerror = e => {
+    LIVE.lastErr=e.error;
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){ toast("Micro refusé : autorise le micro pour cette appli"); liveStop(); }
+    else if(e.error==="network") toast("Connexion perdue… je réessaie");
+  };
+  r.onend = () => { if(LIVE.on && !LIVE.paused) setTimeout(()=>{ if(LIVE.on && !LIVE.paused){ try{ LIVE.rec.start(); }catch(err){ LIVE.rec=liveMakeRec(); try{ LIVE.rec.start(); }catch(e2){} } } }, LIVE.lastErr==="network"?1500:150); };
+  return r;
+}
+function liveAppend(l){
+  const box=$("#liveBox"), it=$("#liveInterim"); if(!box||!it) return;
+  const d=document.createElement("div"); d.className="tl"; d.innerHTML=`<span>${fmtT(l.t)}</span>`; d.appendChild(document.createTextNode(l.s));
+  box.insertBefore(d,it); const near = box.scrollHeight-box.scrollTop-box.clientHeight < 120; if(near) box.scrollTop=box.scrollHeight;
+  const c=box.nextElementSibling; if(c) c.textContent=`${LIVE.lines.length} phrases · ${wordsOf(LIVE.lines.map(x=>x.s).join(" "))} mots`;
+}
+async function liveSave(done){
+  try{ await recPut({ id:LIVE.id, kind:"transcript", title:LIVE.title, date:LIVE.date, dur:liveElapsed(), lang:LIVE.lang, text:liveText(LIVE.lines), done }); }catch(e){ toast("Stockage plein ?"); }
+}
+async function liveStart(){
+  LIVE.title = ($("#liveTitle").value.trim()) || ("Cours du "+new Date().toLocaleDateString("fr-FR"));
+  LIVE.id="t"+Date.now(); LIVE.date=Date.now(); LIVE.lines=[]; LIVE.elapsed=0; LIVE.start=Date.now(); LIVE.on=true; LIVE.paused=false; LIVE.interim=""; LIVE.lastErr="";
+  try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
+  LIVE.rec=liveMakeRec();
+  try{ LIVE.rec.start(); }catch(e){ toast("Impossible de démarrer la reconnaissance vocale"); LIVE.on=false; return; }
+  await liveSave(false);
+  try{ LIVE.wake=await navigator.wakeLock.request("screen"); }catch(e){}
+  document.addEventListener("visibilitychange", liveRewake);
+  LIVE.saveT=setInterval(()=>liveSave(false), 15000);
+  LIVE.tick=setInterval(()=>{ const t=$("#liveTime"); if(t) t.textContent=fmtT(liveElapsed()); }, 500);
+  window.onbeforeunload=()=>"Transcription en cours";
+  liveView();
+}
+async function liveRewake(){ if(document.visibilityState==="visible" && LIVE.on){ try{ LIVE.wake=await navigator.wakeLock.request("screen"); }catch(e){} if(!LIVE.paused){ try{ LIVE.rec.start(); }catch(e){} } } }
+function livePause(){
+  if(!LIVE.on) return;
+  if(LIVE.paused){ LIVE.paused=false; LIVE.start=Date.now(); LIVE.rec=liveMakeRec(); try{ LIVE.rec.start(); }catch(e){} }
+  else { LIVE.elapsed+=Date.now()-LIVE.start; LIVE.paused=true; try{ LIVE.rec.stop(); }catch(e){} liveSave(false); }
+  liveView();
+}
+async function liveStop(){
+  if(!LIVE.on) return;
+  if(!LIVE.paused){ LIVE.elapsed+=Date.now()-LIVE.start; LIVE.paused=true; }
+  LIVE.on=false; try{ LIVE.rec.stop(); }catch(e){}
+  if(LIVE.interim){ LIVE.lines.push({t:LIVE.elapsed, s:LIVE.interim}); LIVE.interim=""; }
+  clearInterval(LIVE.saveT); clearInterval(LIVE.tick);
+  try{ LIVE.wake && LIVE.wake.release(); }catch(e){}
+  document.removeEventListener("visibilitychange", liveRewake); window.onbeforeunload=null;
+  await liveSave(true); toast("Transcription sauvegardée ✓"); LIVE.elapsed=0; liveView();
+}
+const trGet = async id => (await recsAll()).find(r=>r.id===id);
+async function trView(id){
+  const r=await trGet(id);
+  app.innerHTML = header("liveView()") + `<h2 style="margin-bottom:6px">${esc(r.title)}</h2><p class="small muted">${fmtT(r.dur||0)} · ${wordsOf(r.text||"")} mots</p>
+  <button class="btn" onclick="sendToSummary('${id}')">✨ Résumé complet avec Claude</button>
+  <div class="card transcript" style="max-height:none;margin-top:12px">${(r.text||"").split("\n").map(l=>{ const m=l.match(/^\[(\d\d:\d\d:\d\d)\]\s?(.*)$/); return m?`<div class="tl"><span>${m[1]}</span>${esc(m[2])}</div>`:`<div class="tl">${esc(l)}</div>`; }).join("")}</div>`;
+  window.scrollTo(0,0);
+}
+async function trCopy(id){ const r=await trGet(id); try{ await navigator.clipboard.writeText(r.text||""); toast("Texte copié ✓"); }catch(e){ toast("Copie impossible"); } }
+async function trSave(id){
+  const r=await trGet(id); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([r.text||""],{type:"text/plain"}));
+  a.download=(r.title||"transcription").replace(/[^\w\-àâäéèêëîïôöùûüç ]+/gi,"").trim().replace(/\s+/g,"_")+".txt";
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000);
+}
+async function trDel(id,b){ if(b.dataset.c!=="1"){ b.dataset.c="1"; b.textContent="Confirmer la suppression ?"; return; } await dbDo("recs","readwrite",s=>s.delete(id)); liveView(); }
+async function sendToSummary(id){
+  const r=await trGet(id);
+  try{ await navigator.clipboard.writeText(`# ${r.title}\n${r.text||""}`); toast("Transcription copiée : colle-la dans la page Claude"); }catch(e){ toast("Copie impossible : utilise « Copier »"); return; }
+  setTimeout(()=>{ location.href = CLAUDE_URL + "#resumer"; }, 1100);
+}
+
+/* ============ RÉSUMÉ COMPLET PAR CLAUDE (page claude.ai, abonnement Claude) ============ */
+let USER_SUMS = [], UID = null, sumBusy = null;
+async function loadUserSums(){
+  if(!DB || !UID) return;
+  try{
+    const snap = await DB.collection("data/users/"+UID).where("kind","==","summary").get();
+    USER_SUMS = snap.docs.map(d=>{ const v=d.data()||{}; const r=mdRender(String(v.md||"")); let quiz=[]; try{ quiz=JSON.parse(v.quiz||"[]"); }catch(e){}
+      return { id:d.id, title:String(v.title||"Résumé"), m:String(v.m||""), date:String(v.date||""), duration:String(v.duration||""), words:+v.words||0, html:r.html, outline:r.outline, text:String(v.md||""), quiz, user:true }; });
+  }catch(e){ USER_SUMS=[]; }
+}
+function chunkTranscript(text, size){
+  const lines=text.split("\n").filter(l=>l.trim()); const parts=[]; let cur=[], n=0;
+  for(const l of lines){ const w=wordsOf(l); if(n+w>size && cur.length){ parts.push(cur.join("\n")); cur=[]; n=0; } cur.push(l); n+=w; }
+  if(cur.length) parts.push(cur.join("\n")); return parts;
+}
+function summaryNewView(){
+  if(!AI){ app.innerHTML = header("home()","✨ Résumé complet") + `<div class="card" id="needAI"><p><b>Cette fonction utilise Claude.</b></p><p class="small muted">Connexion à Claude…</p><p class="small muted">Ouvre la page Claude de l'appli (bouton « Résumé complet avec Claude » dans une transcription) et autorise Claude quand il le demande.</p></div>`; return; }
+  let draft=""; try{ draft=localStorage.getItem("draft-resume")||""; }catch(e){}
+  app.innerHTML = header("home()","✨ Résumé complet par Claude") + `
+  <div class="card">
+    <p class="small muted" style="margin-top:0">Colle la transcription de ton cours (1 h, 2 h, 3 h, 4 h…). Claude rédige un résumé <b>complet</b>, comme NoteX : plan détaillé, notions, citations, ce que le prof a souligné, vocabulaire, pistes d'examen, carte mentale et quiz.</p>
+    <input type="text" id="sumTitle" placeholder="Titre (ex : CM9 — Flannery O'Connor)" style="margin-bottom:10px">
+    <select id="sumMod" class="sel"><option value="">Chapitre (facultatif)</option>${MODULES.map(m=>`<option value="${m.id}">${m.icon} ${esc(m.title)}</option>`).join("")}</select>
+    <textarea id="sumText" placeholder="Appui long → Coller la transcription ici" oninput="sumCount()" style="margin-top:10px">${esc(draft)}</textarea>
+    <div class="wc" id="sumWc"></div>
+    <label class="btn ghost" style="cursor:pointer">📂 ou choisir un fichier .txt<input type="file" accept=".txt,text/plain" hidden onchange="sumFile(this)"></label>
+    <button class="btn" id="sumGo" onclick="summaryGenerate()">✨ Générer le résumé complet</button>
+  </div>
+  <div id="sumProgress"></div>`;
+  const m=(draft.match(/^# (.+)$/m)||[])[1]; if(m) $("#sumTitle").value=m;
+  sumCount(); window.scrollTo(0,0);
+}
+function sumCount(){
+  const v=$("#sumText").value; const w=wordsOf(v); try{ localStorage.setItem("draft-resume", v.slice(0,400000)); }catch(e){}
+  const m=(v.match(/^# (.+)$/m)||[])[1]; if(m && !$("#sumTitle").value) $("#sumTitle").value=m;
+  $("#sumWc").textContent = w ? `${w} mots ≈ ${Math.max(1,Math.round(w/140))} min de cours → résumé d'environ ${Math.round(Math.max(600, w*0.27)/100)*100} mots` : "";
+}
+async function sumFile(input){ const f=input.files[0]; if(!f) return; $("#sumText").value=await f.text(); if(!$("#sumTitle").value) $("#sumTitle").value=f.name.replace(/\.[^.]+$/,""); sumCount(); }
+async function summaryGenerate(){
+  const text=$("#sumText").value.trim(), total=wordsOf(text);
+  if(total<150){ toast("Colle d'abord la transcription du cours"); return; }
+  const title=$("#sumTitle").value.trim()||"Cours du "+new Date().toLocaleDateString("fr-FR"), mod=$("#sumMod").value;
+  const modName = mod ? modOf(mod).title : "";
+  const parts=chunkTranscript(text.replace(/^# .+\n/,""), 4500);
+  const prog=$("#sumProgress"); $("#sumGo").disabled=true; sumBusy=new AbortController();
+  const steps=parts.length+2; let done=0; const notes=[];
+  const show=(label, live)=>{ prog.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;font-weight:600;font-size:14px"><span>${esc(label)}</span><span>${Math.round(done/steps*100)}%</span></div><div class="bar" style="margin:8px 0"><i style="width:${done/steps*100}%"></i></div><div class="small muted live-out">${esc((live||"").slice(-500))}</div><button class="btn ghost" onclick="sumBusy&&sumBusy.abort()">Annuler</button></div>`; };
+  const ctx=`Cours de littérature nord-américaine, L2 LLCER Anglais (université française) : « Unwanted Classes: African American and Southern Poor in U.S. Literature » (Toni Morrison, Sula, Recitatif, Claudia Rankine, Flannery O'Connor, Baldwin, Jacobs…).${modName?` Chapitre : ${modName}.`:""} Titre du cours : ${title}.`;
+  try{
+    for(let i=0;i<parts.length;i++){
+      const pw=wordsOf(parts[i]), target=Math.max(500, Math.round(pw*0.3));
+      show(`Claude rédige la partie ${i+1}/${parts.length}…`);
+      const prompt=`${ctx}
+Voici la PARTIE ${i+1} sur ${parts.length} de la transcription automatique (brute, avec erreurs de reconnaissance) d'un cours magistral.
+Rédige des NOTES DE COURS COMPLÈTES ET DÉTAILLÉES de cette partie, en français, en Markdown. Ce n'est PAS un résumé court : l'étudiante doit pouvoir réviser cette partie sans l'enregistrement.
+Règles :
+- Environ ${target} mots (ne compresse pas : chaque idée développée par l'enseignant·e a sa place).
+- Commence par un titre "## " court et parlant qui résume le thème de cette partie, puis des sous-titres "### ".
+- Suis l'ordre du cours. Garde en anglais les citations, titres d'œuvres et notions clés (avec une explication en français si utile).
+- Note chaque auteur, œuvre, personnage, date, fait historique, définition, passage analysé ET comment il est analysé (procédés, interprétations), les exemples, les liens avec d'autres œuvres, les citations exactes (en "> ").
+- Signale en **gras** ce que l'enseignant·e souligne ou répète ("c'est important", "pour l'examen").
+- Corrige les erreurs évidentes de reconnaissance sur les noms (Morrison, Sula, Shadrack, Rankine, O'Connor…). Ignore les bavardages et la logistique (garde seulement les infos d'examen/devoirs).
+- N'invente rien qui ne soit pas dans la transcription. Pas de phrase d'introduction ni de conclusion hors notes.
+
+TRANSCRIPTION (partie ${i+1}/${parts.length}) :
+"""
+${parts[i]}
+"""`;
+      const r=await AI(prompt,{ signal:sumBusy.signal, cache:false, onText:({text})=>show(`Claude rédige la partie ${i+1}/${parts.length}…`, text) });
+      notes.push((r.text||"").trim()+(r.truncated?"\n\n*(partie coupée : trop longue)*":"")); done++;
+    }
+    show("Claude assemble la synthèse…");
+    const body=notes.join("\n\n");
+    const r2=await AI(`${ctx}
+Voici les notes détaillées, partie par partie, d'un cours magistral. Rédige en français, en Markdown, UNIQUEMENT les sections suivantes (dans cet ordre, avec exactement ces titres) :
+## Vue d'ensemble
+(le sujet, la problématique du cours, sa place dans le semestre, le plan suivi — 150 à 250 mots)
+## Ce que l'enseignant·e a souligné
+(liste : points répétés ou présentés comme importants, conseils de méthode, avertissements)
+## Notions et vocabulaire
+(un tableau Markdown : | Terme | Définition | Exemple dans le cours |)
+## Citations à retenir
+(liste : la citation entre guillemets, qui/où, ce qu'elle montre)
+## Pour l'examen
+(3 à 5 sujets de dissertation/commentaire probables, avec pour chacun les arguments et citations à utiliser)
+N'invente rien qui ne soit pas dans les notes. Sépare la section « Vue d'ensemble » des autres par une ligne contenant seulement ===SUITE===.
+
+NOTES DU COURS :
+"""
+${body}
+"""`,{ signal:sumBusy.signal, cache:false, onText:({text})=>show("Claude assemble la synthèse…", text) });
+    done++;
+    const [overview, rest] = (r2.text||"").split(/^===SUITE===\s*$/m);
+    show("Claude prépare le quiz…");
+    let quiz=[];
+    try{
+      const q=await AI(`${ctx}
+À partir de ces notes de cours, écris 12 questions de quiz pour réviser, en ANGLAIS (comme à l'examen), avec explications en FRANÇAIS.
+Réponds UNIQUEMENT avec un tableau JSON valide, sans texte autour :
+[{"t":"mcq","q":"question","o":["option A","option B","option C","option D"],"a":index_de_la_bonne_option,"e":"explication détaillée en français : pourquoi","s":"explication très simple en une phrase"}, ...]
+Inclus aussi 3 questions vrai/faux sous la forme {"t":"tf","q":"...","a":true,"e":"...","s":"..."}. Options plausibles et de longueur similaire. Uniquement des faits présents dans les notes.
+
+NOTES :
+"""
+${body}
+"""`,{ signal:sumBusy.signal, cache:false });
+      const m=(q.text||"").match(/\[[\s\S]*\]/); quiz=m?JSON.parse(m[0]):[];
+      quiz=quiz.filter(x=>x&&x.q&&(x.t==="tf"?typeof x.a==="boolean":Array.isArray(x.o)&&x.a>=0&&x.a<x.o.length));
+    }catch(e){ if(e&&e.code==="cancelled") throw e; quiz=[]; }
+    done++;
+    const md=[ (overview||"").trim().startsWith("## ")?overview.trim():"## Vue d'ensemble\n"+(overview||"").trim(), body, (rest||"").trim() ].filter(Boolean).join("\n\n");
+    const id="sum-"+Date.now(), mins=Math.max(1,Math.round(total/140));
+    const doc={ kind:"summary", title, m:mod, date:new Date().toISOString().slice(0,10), duration:`≈ ${Math.floor(mins/60)?Math.floor(mins/60)+" h ":""}${String(mins%60).padStart(2,"0")}`, words:wordsOf(md), md, quiz:JSON.stringify(quiz) };
+    if(DB && UID){ try{ await DB.collection("data/users/"+UID).doc(id).set(doc); }catch(e){ toast("Résumé créé mais pas sauvegardé (stockage plein ?)"); } }
+    const r=mdRender(md); USER_SUMS.unshift({ id, ...doc, html:r.html, outline:r.outline, text:md, quiz, user:true });
+    try{ localStorage.removeItem("draft-resume"); }catch(e){}
+    sumBusy=null; toast("Résumé complet prêt ✓"); summaryView(id);
+  }catch(e){
+    sumBusy=null; $("#sumGo") && ($("#sumGo").disabled=false);
+    prog.innerHTML = `<div class="fb ko"><h3>Résumé interrompu</h3><p>${esc(e&&e.code==="cancelled"?"Tu as annulé.":aiErr(e))}</p><p class="small">Ta transcription est gardée : tu peux relancer.</p></div>`;
+  }
+}
+
 /* ============ RÉSUMÉS DE COURS ============ */
 function summariesList(){
-  const list = SUMMARIES.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const list = SUMMARIES.concat(USER_SUMS).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   app.innerHTML = header("home()","📝 Résumés de cours") + (list.length ? `
   <input type="text" id="sumSearch" placeholder="Rechercher (auteur, notion, citation…)" oninput="filterSummaries()" style="margin-bottom:12px">
   <div id="sumList">${list.map(sumRow).join("")}</div>` : `
@@ -1601,13 +1880,14 @@ function sumRow(s){
 }
 function filterSummaries(){
   const v=norm($("#sumSearch").value);
-  $("#sumList").innerHTML = SUMMARIES.filter(s=>!v||norm(s.title+" "+s.text).includes(v)).map(sumRow).join("") || `<p class="muted small">Aucun résultat.</p>`;
+  $("#sumList").innerHTML = SUMMARIES.concat(USER_SUMS).filter(s=>!v||norm(s.title+" "+s.text).includes(v)).map(sumRow).join("") || `<p class="muted small">Aucun résultat.</p>`;
 }
 function summaryView(id, tab){
-  const s=SUMMARIES.find(x=>x.id===id); if(!s) return summariesList();
+  const s=SUMMARIES.concat(USER_SUMS).find(x=>x.id===id); if(!s) return summariesList();
   tab = tab || "resume";
   const m=modOf(s.m);
-  const qs = m ? OBJ.filter(q=>q.m===s.m) : [];
+  const qs = (s.quiz&&s.quiz.length) ? s.quiz.map((x,i)=>Object.assign({},x,{id:"u-"+s.id+"-"+i,m:s.m||""})) : (m ? OBJ.filter(q=>q.m===s.m) : []);
+  window.CUR_QS = qs;
   const tree = n => n.length ? `<ul class="mm">${n.map(x=>`<li><details open><summary>${esc(x.t)}</summary>${tree(x.c||[])}</details></li>`).join("")}</ul>` : "";
   app.innerHTML = header("summariesList()") + `
   <span class="tag">${m?m.icon+" "+esc(m.title):"Cours"}</span>
@@ -1616,7 +1896,7 @@ function summaryView(id, tab){
   <div class="seg">${[["resume","Résumé"],["carte","Carte mentale"],["quiz","Quiz"]].map(([k,l])=>`<button class="${tab===k?"on":""}" onclick="summaryView('${id}','${k}')">${l}</button>`).join("")}</div>
   ${tab==="resume"?`<div class="card summary">${s.html}</div>`:""}
   ${tab==="carte"?`<div class="card"><div class="mm-root">${esc(s.title)}</div>${tree(s.outline)}</div>`:""}
-  ${tab==="quiz"?(qs.length?`<div class="card"><p>${qs.length} questions sur ce cours.</p></div><button class="btn" onclick="startQuiz(shuffle(OBJ.filter(q=>q.m==='${s.m}')),'${esc(s.title).replace(/'/g,"\\'")}')">▶ Lancer le quiz</button>${SHEETS[s.m]?`<button class="btn sec" onclick="sheetView('${s.m}')">📑 Fiche express</button>`:""}`:`<p class="muted">Pas encore de quiz pour ce cours.</p>`):""}`;
+  ${tab==="quiz"?(qs.length?`<div class="card"><p>${qs.length} questions sur ce cours.</p></div><button class="btn" onclick="startQuiz(shuffle(CUR_QS),'Quiz du cours')">▶ Lancer le quiz</button>${SHEETS[s.m]?`<button class="btn sec" onclick="sheetView('${s.m}')">📑 Fiche express</button>`:""}`:`<p class="muted">Pas encore de quiz pour ce cours.</p>`):""}`;
   window.scrollTo(0,0);
 }
 
@@ -1765,10 +2045,13 @@ async function recDel(id, b){ if(b.dataset.c!=="1"){ b.dataset.c="1"; b.textCont
 
 function render(){
   if(document.querySelector(".hero")) home();
+  else if(AI && document.querySelector("#needAI")) summaryNewView();
+  else if(document.querySelector("#sumList") && !$("#sumSearch").value) summariesList();
   else if(AI && document.querySelector("#essay") && !document.querySelector("#corr").innerHTML && !(Z&&Z.exam)) essayView(curEssay);
 }
 function route(){
   const h=(location.hash||"").slice(1);
+  if(h==="resumer"){ summaryNewView(); return true; }
   if(h.startsWith("essay-") && QUESTIONS.some(q=>q.id===h.slice(6)&&q.t==="essay")){ essayView(h.slice(6)); if(IN_CLAUDE && !$("#essay").value) setTimeout(()=>toast("Colle ton texte : appui long → Coller"),600); return true; }
   return false;
 }
